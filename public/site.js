@@ -107,6 +107,13 @@ for (const control of $$("[data-dialog]")) {
   });
 }
 
+for (const link of $$('a[href="#player"]')) {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    play.focus({ preventScroll: true });
+  });
+}
+
 for (const record of $$("[data-episode]")) {
   const action = record.querySelector(".record-action");
   action.addEventListener("click", click => {

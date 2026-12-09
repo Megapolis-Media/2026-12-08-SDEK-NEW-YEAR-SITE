@@ -1,6 +1,9 @@
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const ease = (value) => value * value * (3 - 2 * value);
 const phase = (value, start, end) => ease(clamp((value - start) / (end - start)));
+const panoramaWidth = 941;
+const panoramaHeight = 632;
+const panoramaEdge = .11;
 
 export function mountStory() {
   const section = document.querySelector(".experience");
@@ -20,6 +23,7 @@ export function mountStory() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = matchMedia("(max-width: 900px)");
   let scheduled = 0;
+  world.style.setProperty("--panorama-edge", `${100 * panoramaEdge}%`);
 
   function draw() {
     scheduled = 0;
@@ -27,15 +31,19 @@ export function mountStory() {
     const height = scene.clientHeight;
     if (!width || !height) return;
     const travel = section.offsetHeight - stage.offsetHeight;
-    const progress = !reduced.matches && travel > 0 ? clamp(-section.getBoundingClientRect().top / travel) : 0;
+    const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
+    const progress = !reduced.matches && travel > 0 ? clamp((stickyTop - section.getBoundingClientRect().top) / travel) : 0;
     const zoom = phase(progress, 0, .58);
+    const fullWidth = Math.max(panoramaWidth, panoramaHeight * width / height);
     const closeWidth = Math.max(121, 71 * width / height);
-    const cropWidth = 941 * (closeWidth / 941) ** zoom;
-    const position = (941 - cropWidth) / (941 - closeWidth);
+    const cropWidth = fullWidth * (closeWidth / fullWidth) ** zoom;
+    const position = (fullWidth - cropWidth) / (fullWidth - closeWidth);
     const scale = width / cropWidth;
-    const x = (470.5 + (468.5 - 470.5) * position) * scale - width / 2;
+    const x = (panoramaWidth / 2 - 2 * position) * scale - width / 2;
     const y = position * Math.max(0, 410.8 * scale - height / 2);
     world.style.transform = `translate(${-x}px, ${-y}px) scale(${scale})`;
+    // Fill wider screens with the illustrated margins around the original composition.
+    world.style.setProperty("--edge-stretch", 1 + (fullWidth / panoramaWidth - 1) / (2 * panoramaEdge));
     background.style.opacity = phase(progress, .065, .215);
     heading.style.opacity = phase(progress, .41, .58);
     section.style.setProperty("--hero-visibility", 1 - phase(progress, .045, .36));
