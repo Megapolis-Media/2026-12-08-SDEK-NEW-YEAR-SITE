@@ -21,7 +21,7 @@
     clearTimeout(timeout);
     root.classList.replace("postcard-pending", "postcard-arriving");
     document.querySelector(".postcard").addEventListener("animationend", finish, { once: true, signal });
-    timeout = setTimeout(finish, 1250);
+    timeout = setTimeout(finish, 1950);
   }
 
   root.classList.add("postcard-pending");
