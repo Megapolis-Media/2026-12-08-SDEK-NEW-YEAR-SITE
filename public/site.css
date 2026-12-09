@@ -133,6 +133,10 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
 .hero-stage { position: relative; height: var(--stage-height); }
 .story-motion .hero-stage { position: sticky; top: 0; }
 .scene { position: relative; width: 100%; height: var(--picture-height); overflow: clip; isolation: isolate; background: #bbb0d3; }
+.pencil-intro .scene { background: #f0ebf4; }
+.pencil-intro .world > :not(.pencil-canvas),
+.pencil-intro .announcement > :not(h1) { visibility: hidden; }
+.pencil-canvas { position: absolute; inset: 0; width: 100%; height: auto; }
 .scene::after {
   position: absolute;
   inset: 0;
@@ -195,7 +199,24 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
   container-type: inline-size;
 }
 .announce-envelope { position: absolute; left: 3.2%; top: 17%; width: 94.7%; height: auto; transform: rotate(3deg); }
+.postcard-slot { position: absolute; inset: 0; }
 .postcard { position: absolute; left: 7.6%; top: 12.2%; width: 92.5%; aspect-ratio: 375 / 192; transform: rotate(-3.5deg); color: #273456; }
+.pencil-mail .announce-envelope { animation: envelope-arrival .25s ease-out both; }
+.pencil-mail .postcard-slot { animation: postcard-window .54s .25s ease-out both; }
+.pencil-mail .postcard { animation: postcard-out .54s .25s cubic-bezier(.22,.62,.28,1) both; }
+@keyframes envelope-arrival {
+  from { opacity: 0; transform: translateY(12%) rotate(3deg) scale(.97); }
+  to { opacity: 1; transform: rotate(3deg); }
+}
+@keyframes postcard-window {
+  0%, 62% { clip-path: polygon(-10% -10%, 110% -10%, 110% 63%, -10% 57%); }
+  100% { clip-path: polygon(-10% -10%, 110% -10%, 110% 100%, -10% 100%); }
+}
+@keyframes postcard-out {
+  0% { opacity: 0; transform: translateY(84%) rotate(-3.5deg); }
+  18%, 100% { opacity: 1; }
+  100% { transform: rotate(-3.5deg); }
+}
 .postcard-art { width: 100%; height: 100%; object-fit: contain; }
 .postcard-stamp { position: absolute; left: 86.15%; top: 11.82%; width: 7.34%; height: auto; opacity: .94; }
 .postcard-copy { position: absolute; inset: 12% 9% 13% 10%; display: grid; align-content: start; gap: 2.2cqw; font-family: "TT Fellows", Manrope, sans-serif; }
