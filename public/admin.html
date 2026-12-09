@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Настройки эфира · СДЭК FM</title>
+  <link rel="icon" href="/assets/cdek.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body class="admin-page">
+  <aside class="admin-sidebar">
+    <a class="station-name" href="/"><img src="/assets/cdek-radio.svg" width="72" height="19" alt="СДЭК"><strong>FM</strong></a>
+    <p>Управление лендингом</p>
+    <nav id="admin-nav" aria-label="Разделы настроек" hidden>
+      <a href="#schedule">Настройки эфира</a>
+      <a href="#moderation">Чат и модерация</a>
+      <a href="#recordings">Архив эфиров</a>
+      <button class="control" type="button" id="logout">Выйти</button>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <h1 class="section-title">Настройки эфира</h1>
+    <section class="admin-card" id="admin-login">
+      <h2>Вход в админку</h2>
+      <form id="login-form" class="login-form">
+        <label>Пароль<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
+        <button class="control green">Войти</button>
+      </form>
+      <p class="form-notice" id="login-notice" role="status"></p>
+    </section>
+
+    <form id="event-form" hidden>
+      <div class="admin-save"><p class="form-notice" id="save-notice" role="status"></p><button class="control green" type="submit">Сохранить</button></div>
+      <section class="admin-card" id="schedule">
+        <h2>Анонс и расписание</h2>
+        <label>Название эфира<input name="title" maxlength="64" required></label>
+        <div class="admin-grid schedule-fields">
+          <label>Подзаголовок<input name="description" maxlength="140" required></label>
+          <label>Дата<input name="date" type="date" required></label>
+          <label>Начало · МСК<input name="start" type="time" required></label>
+          <label>Окончание · МСК<input name="end" type="time" required></label>
+        </div>
+      </section>
+      <section class="admin-card">
+        <h2>Трансляция и контакты</h2>
+        <div class="admin-grid">
+          <label>Поток радио<input name="radioUrl" type="url" placeholder="https://"></label>
+          <label>Видеопоток<input name="videoUrl" type="url" placeholder="https://"></label>
+          <label>Телефон прямого эфира<input name="phone" type="tel" placeholder="+78003006308" required></label>
+          <label>Номер для MAX и Telegram<input name="messagePhone" type="tel" placeholder="+79691009939" required></label>
+          <label>Ссылка на Telegram<input name="telegramUrl" type="url" placeholder="https://"></label>
+          <label>Ссылка на MAX<input name="maxUrl" type="url" placeholder="https://"></label>
+          <label>Ссылка на поддержку<input name="supportUrl" type="url" placeholder="https://"></label>
+        </div>
+      </section>
+      <section class="admin-card" id="moderation">
+        <h2>Чат и модерация</h2>
+        <label>Текст над чатом<textarea name="chatText" rows="2" maxlength="260" required></textarea></label>
+        <div class="check-fields">
+          <label><input name="chatOpen" type="checkbox"> Принимать сообщения</label>
+          <label><input name="moderation" type="checkbox"> Проверять перед публикацией</label>
+        </div>
+        <h3>Сообщения</h3>
+        <div id="moderation-list" class="moderation-list"></div>
+        <p class="form-notice" id="moderation-notice" role="status"></p>
+      </section>
+      <section class="admin-card" id="recordings">
+        <h2>Архив эфиров</h2>
+        <div id="recording-fields"></div>
+      </section>
+    </form>
+  </main>
+</body>
+</html>
