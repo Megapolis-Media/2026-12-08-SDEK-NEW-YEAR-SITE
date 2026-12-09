@@ -224,12 +224,17 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
 .postcard-pending :is(.announce-envelope, .postcard-slot) { visibility: hidden; }
 .postcard-arriving .hero-stage { overflow-x: clip; }
 .postcard-arriving .announcement {
-  --flap-delay: .68s;
+  --flight-duration: 1.8s;
+  --flap-delay: calc(var(--flight-duration) + .14s);
   --flap-duration: .38s;
   --flap-end: calc(var(--flap-delay) + var(--flap-duration));
   --card-delay: calc(var(--flap-end) + .05s);
 }
-.postcard-arriving .announce-envelope { animation: envelope-flight .55s cubic-bezier(.22,.72,.28,1) both; }
+.postcard-arriving .announce-envelope {
+  animation: envelope-drift var(--flight-duration) cubic-bezier(.24,.56,.4,1) both,
+    envelope-sway var(--flight-duration) ease-in-out both,
+    envelope-approach var(--flight-duration) cubic-bezier(.52,.01,.58,1) both;
+}
 .postcard-arriving .envelope-paper { animation: envelope-paper var(--flap-end) step-end both; }
 .postcard-arriving .envelope-flap {
   display: block;
@@ -238,11 +243,22 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
 }
 .postcard-arriving .postcard-slot { animation: postcard-window .6s var(--card-delay) ease-out both; }
 .postcard-arriving .postcard { animation: postcard-slide .6s var(--card-delay) cubic-bezier(.22,.64,.31,1) both; }
-@keyframes envelope-flight {
-  0% { opacity: 0; transform-origin: 50% 73%; transform: translate(max(118%, 40vw), 38%) rotate(18deg) scale(.24); }
-  20%, 100% { opacity: 1; }
-  85% { transform-origin: center; transform: translate(-2%, -1%) rotate(1deg) scale(1.015); }
+@keyframes envelope-drift {
+  from { translate: max(98%, 32vw) 0; }
+  to { translate: 0 0; }
+}
+@keyframes envelope-sway {
+  0% { opacity: 0; transform-origin: 50% 73%; transform: translateY(-42%) rotate(-18deg); }
+  14%, 100% { opacity: 1; }
+  20% { transform: translateY(-9%) rotate(13deg); }
+  42% { transform: translateY(-28%) rotate(-10deg); }
+  64% { transform: translateY(8%) rotate(9deg); }
+  82% { transform: translateY(-9%) rotate(-4deg); }
   100% { transform: rotate(3deg); }
+}
+@keyframes envelope-approach {
+  from { scale: .22; }
+  to { scale: 1; }
 }
 @keyframes envelope-paper {
   from { clip-path: inset(49% 0 0); }
