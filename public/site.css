@@ -156,6 +156,9 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
 }
 .world img { position: absolute; max-width: none; }
 .panorama { inset: 0; width: 100%; height: auto; }
+.panorama-detail { top: 0; width: 16.47%; height: auto; }
+.panorama-detail.left { left: 0; mask-image: linear-gradient(90deg, #000 65%, transparent); }
+.panorama-detail.right { right: 0; mask-image: linear-gradient(270deg, #000 65%, transparent); }
 .world .tree-focus { left: 386px; top: 356px; width: 164px; height: 114px; opacity: 0; }
 .world .scene-title { left: 446px; top: 393.2px; width: auto; height: 10px; transform: translateX(-50%); opacity: 0; }
 .animated-gift { position: absolute; left: var(--gift-x); top: 422px; width: 37px; height: 19px; opacity: 0; }
