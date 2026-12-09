@@ -195,7 +195,28 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
   container-type: inline-size;
 }
 .announce-envelope { position: absolute; left: 3.2%; top: 17%; width: 94.7%; height: auto; transform: rotate(3deg); }
+.postcard-slot { position: absolute; inset: 0; }
 .postcard { position: absolute; left: 7.6%; top: 12.2%; width: 92.5%; aspect-ratio: 375 / 192; transform: rotate(-3.5deg); color: #273456; }
+.postcard-pending :is(.announce-envelope, .postcard-slot) { visibility: hidden; }
+.postcard-arriving .hero-stage { overflow-x: clip; }
+.postcard-arriving .announce-envelope { animation: envelope-flight .48s cubic-bezier(.22,.72,.28,1) both; }
+.postcard-arriving .postcard-slot { animation: postcard-window .6s .53s ease-out both; }
+.postcard-arriving .postcard { animation: postcard-slide .6s .53s cubic-bezier(.22,.64,.31,1) both; }
+@keyframes envelope-flight {
+  0% { opacity: 0; transform: translate(max(118%, 40vw), 20%) rotate(13deg) scale(.93); }
+  20%, 100% { opacity: 1; }
+  83% { transform: translate(-2%, -1%) rotate(1deg); }
+  100% { transform: rotate(3deg); }
+}
+@keyframes postcard-window {
+  0%, 62% { clip-path: polygon(-10% -10%, 110% -10%, 110% 63%, -10% 57%); }
+  100% { clip-path: polygon(-10% -10%, 110% -10%, 110% 100%, -10% 100%); }
+}
+@keyframes postcard-slide {
+  0% { opacity: 0; transform: translateY(84%) rotate(-3.5deg); }
+  18%, 100% { opacity: 1; }
+  100% { transform: rotate(-3.5deg); }
+}
 .postcard-art { width: 100%; height: 100%; object-fit: contain; }
 .postcard-stamp { position: absolute; left: 86.15%; top: 11.82%; width: 7.34%; height: auto; opacity: .94; }
 .postcard-copy { position: absolute; inset: 12% 9% 13% 10%; display: grid; align-content: start; gap: 2.2cqw; font-family: "TT Fellows", Manrope, sans-serif; }
