@@ -2,14 +2,16 @@ const clamp = (value) => Math.max(0, Math.min(1, value));
 const ease = (value) => value * value * (3 - 2 * value);
 const phase = (value, start, end) => ease(clamp((value - start) / (end - start)));
 const panoramaWidth = 941;
-const panoramaHeight = 632;
-const panoramaEdge = .11;
+const compositionTop = 124;
+const foregroundBottom = 554;
 
 export function mountStory() {
   const section = document.querySelector(".experience");
   const stage = section.querySelector(".hero-stage");
   const scene = section.querySelector(".scene");
   const world = scene.querySelector(".world");
+  const masthead = document.querySelector(".masthead");
+  const player = document.querySelector("#player");
   const background = scene.querySelector(".tree-focus");
   const heading = scene.querySelector(".scene-title");
   const captions = scene.querySelector(".gift-caption-row");
@@ -23,7 +25,6 @@ export function mountStory() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = matchMedia("(max-width: 900px)");
   let scheduled = 0;
-  world.style.setProperty("--panorama-edge", `${100 * panoramaEdge}%`);
 
   function draw() {
     scheduled = 0;
@@ -34,16 +35,22 @@ export function mountStory() {
     const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
     const progress = !reduced.matches && travel > 0 ? clamp((stickyTop - section.getBoundingClientRect().top) / travel) : 0;
     const zoom = phase(progress, 0, .58);
-    const fullWidth = Math.max(panoramaWidth, panoramaHeight * width / height);
     const closeWidth = Math.max(121, 71 * width / height);
-    const cropWidth = fullWidth * (closeWidth / fullWidth) ** zoom;
-    const position = (fullWidth - cropWidth) / (fullWidth - closeWidth);
+    const cropWidth = panoramaWidth * (closeWidth / panoramaWidth) ** zoom;
+    const position = (panoramaWidth - cropWidth) / (panoramaWidth - closeWidth);
     const scale = width / cropWidth;
     const x = (panoramaWidth / 2 - 2 * position) * scale - width / 2;
-    const y = position * Math.max(0, 410.8 * scale - height / 2);
-    world.style.transform = `translate(${-x}px, ${-y}px) scale(${scale})`;
-    // Fill wider screens with the illustrated margins around the original composition.
-    world.style.setProperty("--edge-stretch", 1 + (fullWidth / panoramaWidth - 1) / (2 * panoramaEdge));
+    const initialScale = width / panoramaWidth;
+    const headerHeight = masthead.offsetHeight + player.offsetHeight;
+    const available = height - Math.min(headerHeight, height / 2);
+    // Keep the entire snowy foreground visible while leaving the artwork's title below the player.
+    const initialScaleY = !narrow.matches && foregroundBottom * initialScale > height
+      ? Math.min(initialScale, available / (foregroundBottom - compositionTop))
+      : initialScale;
+    const initialY = Math.max(0, foregroundBottom * initialScaleY - height);
+    const scaleY = scale + (initialScaleY - initialScale) * (1 - position);
+    const y = initialY * (1 - position) + position * Math.max(0, 410.8 * scale - height / 2);
+    world.style.transform = `translate(${-x}px, ${-y}px) scale(${scale}, ${scaleY})`;
     background.style.opacity = phase(progress, .065, .215);
     heading.style.opacity = phase(progress, .41, .58);
     section.style.setProperty("--hero-visibility", 1 - phase(progress, .045, .36));

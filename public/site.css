@@ -25,8 +25,8 @@
   --paper: #f5eef7;
   --white: #fff;
   --shell: min(1280px, calc(100% - clamp(32px, 11.11vw, 160px)));
-  --masthead-height: clamp(48px, 8.5svh, 74px);
-  --player-height: clamp(64px, 10.7svh, 82px);
+  --masthead-height: 74px;
+  --player-height: 82px;
   --player-top: 10px;
   --player-clearance: calc(var(--player-height) + 2 * var(--player-top));
   color: var(--ink);
@@ -69,7 +69,7 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
   grid-template-columns: minmax(124px, 1fr) minmax(0, 4fr) minmax(240px, 2fr);
   align-items: center;
   gap: clamp(8px, 1.15vw, 16px);
-  padding: clamp(8px, 1.67svh, 15px) 20px;
+  padding: 15px 20px;
   min-height: var(--player-height);
   background: #fffffff0;
   border: 1px solid var(--line);
@@ -124,7 +124,7 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
 .player.is-playing .player-status i { background: #188652; }
 
 .experience {
-  --picture-height: min(100svh, calc(100vw * 632 / 941));
+  --picture-height: min(63vw, 100svh);
   --stage-height: var(--picture-height);
   height: var(--stage-height);
   background: #c3b9d8 url("/assets/snow.webp") center bottom / max(100%, 560px) auto repeat-y;
@@ -145,36 +145,17 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
 .world {
   position: absolute;
   top: 0;
-  left: 50%;
-  width: min(100%, calc(var(--picture-height) * 941 / 632));
-  aspect-ratio: 941 / 632;
-  transform: translateX(-50%);
+  left: 0;
+  width: 100%;
   pointer-events: none;
 }
 .scene.is-sized .world {
-  left: 0;
   width: 941px;
+  height: 632px;
   transform-origin: top left;
 }
 .world img { position: absolute; max-width: none; }
-.panorama-frame { position: absolute; inset: 0; isolation: isolate; }
 .panorama { inset: 0; width: 100%; height: auto; }
-.panorama-frame::before, .panorama-frame::after {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  content: "";
-  background: url("/assets/panorama-viewport.webp") 0 0 / 100% 100% no-repeat;
-  transform: scaleX(var(--edge-stretch, 1));
-}
-.panorama-frame::before {
-  clip-path: inset(0 calc(100% - var(--panorama-edge, 11%)) 0 0);
-  transform-origin: var(--panorama-edge, 11%) 50%;
-}
-.panorama-frame::after {
-  clip-path: inset(0 0 0 calc(100% - var(--panorama-edge, 11%)));
-  transform-origin: calc(100% - var(--panorama-edge, 11%)) 50%;
-}
 .world .tree-focus { left: 386px; top: 356px; width: 164px; height: 114px; opacity: 0; }
 .world .scene-title { left: 446px; top: 393.2px; width: auto; height: 10px; transform: translateX(-50%); opacity: 0; }
 .animated-gift { position: absolute; left: var(--gift-x); top: 422px; width: 37px; height: 19px; opacity: 0; }
@@ -205,7 +186,7 @@ html:has(.player-dock) { scroll-padding-top: var(--player-clearance); }
   width: clamp(270px, 28.125vw, 405px);
   aspect-ratio: 405 / 286;
   right: -.4%;
-  top: clamp(150px, 22svh, 208px);
+  top: clamp(200px, 17.64vw, 254px);
   opacity: var(--hero-visibility, 1);
   filter: drop-shadow(0 8px 11px #222c553f);
   container-type: inline-size;
@@ -373,7 +354,7 @@ dialog::backdrop { background: #1d18397a; }
   #volume { width: 100%; max-width: 50px; }
   .player-status { grid-column: 2/-1; margin: 0; font-size: 9px; line-height: 1.1; }
   #volume-value { font-size: 9px; }
-  .experience { --picture-height: calc(100vw * 632 / 941); --stage-height: calc(var(--picture-height) + min(52vw,208px)); }
+  .experience { --picture-height: 64vw; --stage-height: calc(var(--picture-height) + min(52vw,208px)); }
   .story-motion .hero-stage { top: var(--player-clearance); }
   .scene::after { background: linear-gradient(180deg,#d6cce69c,transparent 58px); }
   .hero-content { width: 100%; }
