@@ -671,10 +671,13 @@ dialog::backdrop { background: #1d18397a; }
   .player-actions .video-control { grid-column: 5 / -1; grid-row: 1; }
   .player-actions .send-control { grid-column: 1 / span 7; grid-row: 2; }
   .player-actions [data-dialog="support"] { grid-column: 8 / -1; grid-row: 2; }
-  .sound { grid-area: sound; display: grid; grid-template-columns: 24px 24px minmax(0,1fr) auto; gap: 2px 3px; padding-left: 0; border: 0; justify-items: end; }
+  .sound { grid-area: sound; display: grid; grid-template-columns: 23px 28px minmax(0,1fr) auto; gap: 0 3px; padding-left: 0; border: 0; justify-items: end; }
   .equalizer { height: 20px; gap: 2px; align-self: center; }
   .equalizer i { width: 2px; }
-  #volume { width: 100%; max-width: 50px; }
+  .mute { display: grid; place-items: center; width: 28px; min-height: 30px; }
+  #volume { width: 100%; max-width: 50px; min-height: 26px; align-self: center; }
+  #volume::-webkit-slider-thumb { width: 15px; height: 15px; margin-top: -5.5px; }
+  #volume::-moz-range-thumb { width: 15px; height: 15px; }
   .player-status { grid-column: 2/-1; margin: 0; font-size: 9px; line-height: 1.1; }
   #volume-value { font-size: 9px; }
   .experience { --picture-height: 64vw; --stage-height: calc(var(--picture-height) + min(52vw,208px)); }
@@ -718,6 +721,7 @@ dialog::backdrop { background: #1d18397a; }
   .chat-intro { padding: 0 2px; }
   .chat-icon { width: 44px; height: 44px; margin-bottom: 12px; }
   .chat-intro p { margin-top: 11px; font-size: 14px; }
+  .chat-form :is(input,textarea) { font-size: 16px; }
   .chat-form .control { width: 100%; min-height: 44px; }
   .chat-envelope .chat-icon { display: none; }
   .chat-envelope .chat-intro h2 { font-size: 25px; }
@@ -742,6 +746,36 @@ dialog::backdrop { background: #1d18397a; }
   .player-actions .control { font-size: 10px; }
   .player-actions img { width: 15px; height: 15px; }
   .contact-messages { font-size: 9px; }
+}
+@media (max-width: 380px) and (max-height: 700px) and (orientation: portrait) {
+  :root { --masthead-height: 64px; --player-height: 151px; }
+  .player { padding-block: 6px; gap: 4px; }
+  .player-actions { gap: 5px 7px; padding-top: 4px; }
+  .announcement { top: calc(var(--picture-height) - 30px); }
+  .gift-caption-row { top: calc(var(--picture-height) + 2px); gap: 5px; }
+  .gift-caption-row article { padding: 5px 10px; }
+  .gift-caption-row p { line-height: 1.25; }
+  .gift-caption-row a { display: grid; align-content: center; min-height: 40px; }
+}
+@media (max-width: 900px) and (max-height: 540px) and (orientation: landscape) {
+  :root { --masthead-height: 52px; --player-height: 109px; --player-top: 6px; }
+  .player { width: min(790px, calc(100% - 24px)); gap: 5px 10px; padding: 6px 10px; }
+  .player-actions { grid-template-columns: .65fr 1.2fr 1.15fr 1fr; gap: 5px; padding-top: 4px; }
+  .player-actions :is(#play, .video-control, .send-control, [data-dialog="support"]) { grid-column: auto; grid-row: auto; }
+  .player-actions .control { font-size: clamp(10px, 1.55vw, 12px); }
+  .broadcast {
+    width: min(var(--shell), max(218px, calc((100svh - var(--player-clearance) - 82px) * 1.7778 + 24px)));
+    padding: 12px;
+  }
+  .broadcast-heading { margin-bottom: 7px; }
+}
+@media (min-width: 650px) and (max-width: 900px) and (max-height: 540px) and (orientation: landscape) {
+  :root { --player-height: 62px; }
+  .player {
+    grid-template-areas: "station actions sound";
+    grid-template-columns: 100px minmax(0, 1fr) 126px;
+  }
+  .player-actions { padding-top: 0; border-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; }
