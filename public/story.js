@@ -12,6 +12,7 @@ const closedViewWidth = 124;
 const giftCenter = 468.5;
 const giftFloor = 441;
 const deliveryDuration = 1550;
+const chatSlideDuration = 780;
 
 function deliveryPath(from, to, crestY, progress) {
   const controlX = to.x - (from.x - to.x) / 2;
@@ -60,7 +61,10 @@ export function mountStory() {
   const archiveGifts = [...archive.querySelectorAll(".record")];
   const broadcastHome = broadcast.parentElement;
   const delivery = chat.querySelector(".chat-delivery");
+  const envelopeArt = delivery.querySelector(".chat-envelope-art");
+  const chatSlot = chat.querySelector(".chat-card-slot");
   const chatPanel = chat.querySelector(".chat-panel");
+  const chatTitle = chatPanel.querySelector("h2");
   const gifts = [...scene.querySelectorAll(".animated-gift")].map((gift, index) => ({
     lid: gift.querySelector(".gift-lid"),
     prize: gift.querySelector(".gift-prize"),
@@ -74,6 +78,8 @@ export function mountStory() {
   let scheduled = 0;
   let enabled = false;
   let deliveryStarted = null;
+  let deliveryLanded = null;
+  let focusChat = false;
 
   const stickyTop = () => parseFloat(getComputedStyle(stage).top) || 0;
   const travel = () => section.offsetHeight - stage.offsetHeight;
@@ -114,15 +120,29 @@ export function mountStory() {
     broadcast.style.setProperty("--video-content", videoContent);
   }
 
+  function paintChat(flap, rise) {
+    chat.style.setProperty("--chat-flap-open", flap);
+    chat.style.setProperty("--chat-rise", rise);
+    chat.style.setProperty("--chat-unmask", phase(rise, .31, .94));
+    chatPanel.style.setProperty("--chat-opacity", phase(rise, 0, .13));
+    chatSlot.classList.toggle("is-sliding", rise < 1);
+    chatPanel.inert = rise < 1;
+    if (rise === 1 && focusChat) {
+      focusChat = false;
+      chatTitle.focus({ preventScroll: true });
+    }
+  }
+
   function drawDelivery(progress, camera) {
     const releaseTop = section.getBoundingClientRect().bottom - stage.offsetHeight;
     const distance = stickyTop() - releaseTop;
     if (progress < 1 || distance <= 0) {
       deliveryStarted = null;
+      deliveryLanded = null;
+      focusChat = false;
       delivery.style.opacity = 0;
       delivery.classList.remove("is-flying");
-      chatPanel.inert = true;
-      chatPanel.style.setProperty("--chat-opacity", 0);
+      paintChat(0, 0);
       return;
     }
 
@@ -135,18 +155,24 @@ export function mountStory() {
       ? 1
       : clamp(Math.max(elapsed, Math.min(scrollProgress, elapsed * 1.18)));
     const flight = phase(deliveryProgress, 0, .86);
-    const reveal = phase(deliveryProgress, .86, 1);
-    chatPanel.inert = reveal < .97;
-    chatPanel.style.setProperty("--chat-opacity", reveal);
     delivery.style.opacity = phase(deliveryProgress, 0, .075);
     delivery.classList.toggle("is-flying", flight < 1);
+    const chatBox = chat.getBoundingClientRect();
+    const playerBottom = player.getBoundingClientRect().bottom;
     if (flight === 1) {
       delivery.style.transform = "";
-      if (deliveryProgress < 1) requestDraw();
+      const mouth = delivery.offsetTop + delivery.offsetHeight * .13;
+      chat.style.setProperty("--chat-mouth", `${mouth}px`);
+      if (chatBox.bottom <= playerBottom) deliveryLanded = now - chatSlideDuration;
+      if (deliveryLanded === null && chatBox.top + mouth >= window.innerHeight - 22) return;
+      deliveryLanded ??= now;
+      const opening = clamp((now - deliveryLanded) / chatSlideDuration);
+      paintChat(phase(opening, 0, .4), phase(opening, .27, 1));
+      if (opening < 1) requestDraw();
       return;
     }
 
-    const chatBox = chat.getBoundingClientRect();
+    paintChat(0, 0);
     const giftX = giftCenter + (512 - giftCenter) * camera.giftSize;
     const giftOpening = camera.giftBottom - camera.giftHeight * camera.giftSize;
     const start = { x: giftX * camera.scale - camera.x, y: releaseTop + (giftOpening - 5) * camera.scaleY - camera.y };
@@ -154,12 +180,11 @@ export function mountStory() {
       x: chatBox.left + delivery.offsetLeft + delivery.offsetWidth / 2,
       y: chatBox.top + delivery.offsetTop + delivery.offsetHeight / 2,
     };
-    const playerBottom = player.getBoundingClientRect().bottom;
     const flightClearance = Math.min(delivery.offsetWidth * .13, 112);
     const crestY = Math.max(playerBottom + flightClearance, Math.min(start.y - 36, window.innerHeight * .47));
     const pose = deliveryPath(start, end, crestY, flight);
     const scale = .09 + .91 * phase(flight, .02, 1);
-    const envelopeAspect = delivery.naturalHeight / delivery.naturalWidth;
+    const envelopeAspect = envelopeArt.naturalHeight / envelopeArt.naturalWidth;
     const flightStretch = (delivery.offsetWidth * envelopeAspect) / delivery.offsetHeight || 1;
     const stretch = flightStretch + (1 - flightStretch) * phase(flight, .62, 1);
     delivery.style.transform = `translate(${pose.x - end.x}px, ${pose.y - end.y}px) rotate(${pose.angle}deg) scale(${scale}, ${scale * stretch})`;
@@ -257,10 +282,14 @@ export function mountStory() {
       section.style.removeProperty("--announcement-opacity");
       chatPanel.style.removeProperty("--chat-opacity");
       chatPanel.inert = false;
+      chatSlot.classList.remove("is-sliding");
+      for (const name of ["--chat-flap-open", "--chat-rise", "--chat-unmask", "--chat-mouth"]) chat.style.removeProperty(name);
       delivery.style.opacity = "";
       delivery.style.transform = "";
       delivery.classList.remove("is-flying");
       deliveryStarted = null;
+      deliveryLanded = null;
+      focusChat = false;
     }
     draw();
   }
@@ -271,7 +300,12 @@ export function mountStory() {
       window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - stickyTop() + broadcastStop / pinEnd * travel(), behavior: "instant" });
     } else {
       panel.scrollIntoView();
-      if (id === "chat") deliveryStarted = performance.now() - deliveryDuration;
+      if (enabled && id === "chat") {
+        deliveryStarted = performance.now() - deliveryDuration;
+        focusChat = focus;
+        draw();
+        return;
+      }
     }
     draw();
     if (focus) panel.querySelector("h2").focus({ preventScroll: true });

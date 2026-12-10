@@ -437,22 +437,59 @@ main::after {
   padding-bottom: clamp(64px, 6.5vw, 100px);
 }
 .chat-delivery {
+  --chat-flap-shape: polygon(0 0, 100% 0, 98% 17%, 54% 96%, 50% 100%, 46% 96%, 2% 17%);
   position: absolute;
   inset: 54px auto auto -2%;
   width: 104%;
   height: calc(100% - 18px);
-  object-fit: fill;
+  perspective: 1200px;
   transform: rotate(2deg);
   pointer-events: none;
 }
 .chat-delivery.is-flying { z-index: 4; }
+.chat-envelope-art { width: 100%; height: 100%; object-fit: fill; }
+.chat-delivery::after, .chat-flap {
+  position: absolute;
+  inset: 12% 1.5% auto;
+  height: 57%;
+}
+.chat-delivery::after {
+  content: "";
+  clip-path: var(--chat-flap-shape);
+  background: linear-gradient(168deg, #71413c80, transparent 80%), url("/assets/broadcast-postcard.webp") center / 130% 180%;
+  opacity: calc(min(1, var(--chat-flap-open, 0) * 3) * (1 - var(--chat-unmask, 0)));
+}
+.chat-flap {
+  --chat-flap-opacity: calc(min(1, var(--chat-flap-open, 0) * 8) * min(1, (1 - var(--chat-rise, 1)) * 3.2));
+  z-index: 1;
+  transform-origin: center top;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--chat-flap-open, 0) * -166deg));
+}
+.chat-flap::before, .chat-flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--chat-flap-opacity);
+  clip-path: var(--chat-flap-shape);
+  backface-visibility: hidden;
+}
+.chat-flap::before { background: url("/assets/chat-envelope.webp") 50% 28% / 103% 175% no-repeat; }
+.chat-flap::after {
+  background: linear-gradient(180deg, #9e644c45, transparent), url("/assets/broadcast-postcard.webp") center / 130% 180%;
+  transform: rotateX(180deg);
+}
+.chat-card-slot { position: relative; z-index: 1; }
+.chat-card-slot.is-sliding {
+  clip-path: inset(-24px -24px max(0px, calc((100% - var(--chat-mouth, 0px)) * (1 - var(--chat-unmask, 0)))) -24px);
+}
 .chat-panel {
   position: relative;
-  z-index: 1;
   margin: 0 auto;
   width: 100%;
   padding: clamp(24px, 5vw, 65px);
   opacity: var(--chat-opacity, 1);
+  translate: 0 calc(var(--chat-mouth, 0px) * (1 - var(--chat-rise, 1)));
   display: grid;
   grid-template-columns: minmax(0, .7fr) minmax(0, 1.13fr);
   gap: clamp(16px, 5vw, 75px);

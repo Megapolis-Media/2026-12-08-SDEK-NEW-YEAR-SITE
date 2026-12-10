@@ -136,27 +136,32 @@
 
       <div id="chat-home">
         <section class="chat-envelope shell" id="chat" aria-labelledby="chat-title">
-          <img class="chat-delivery" src="/assets/chat-envelope.webp" alt="" width="1586" height="992">
-          <div class="chat-panel">
-            <div class="chat-intro">
-              <span class="chat-icon"><img src="/assets/chat.svg" width="26" height="26" alt=""></span>
-              <h2 class="section-title" id="chat-title" tabindex="-1">Чат эфира</h2>
-              <p id="chat-intro-text">Передавай приветы, делись праздничным настроением и поздравляй коллег с наступающим Новым годом!</p>
-            </div>
-            <div class="chat-board">
-              <h3>Сообщения</h3>
-              <div class="message-area">
-                <p class="empty-chat" id="empty-chat"><img src="/assets/chat-small.svg" width="18" height="18" alt="">Здесь появятся сообщения участников</p>
-                <ol class="chat-messages" id="messages-list" aria-label="Сообщения участников" hidden></ol>
+          <div class="chat-delivery" aria-hidden="true">
+            <img class="chat-envelope-art" src="/assets/chat-envelope.webp" alt="" width="1380" height="863">
+            <div class="chat-flap"></div>
+          </div>
+          <div class="chat-card-slot">
+            <div class="chat-panel">
+              <div class="chat-intro">
+                <span class="chat-icon"><img src="/assets/chat.svg" width="26" height="26" alt=""></span>
+                <h2 class="section-title" id="chat-title" tabindex="-1">Чат эфира</h2>
+                <p id="chat-intro-text">Передавай приветы, делись праздничным настроением и поздравляй коллег с наступающим Новым годом!</p>
               </div>
-              <form id="chat-form" class="chat-form">
-                <label class="visually-hidden" for="chat-name">Твоё имя</label>
-                <input id="chat-name" name="name" autocomplete="given-name" placeholder="Твоё имя" required maxlength="50">
-                <label class="visually-hidden" for="chat-message">Напиши поздравление</label>
-                <textarea id="chat-message" name="message" rows="2" placeholder="Напиши поздравление…" required maxlength="500"></textarea>
-                <button class="control green" type="submit"><img src="/assets/send-small.svg" width="16" height="16" alt="">Отправить</button>
-                <p class="form-notice" id="chat-notice" role="status"></p>
-              </form>
+              <div class="chat-board">
+                <h3>Сообщения</h3>
+                <div class="message-area">
+                  <p class="empty-chat" id="empty-chat"><img src="/assets/chat-small.svg" width="18" height="18" alt="">Здесь появятся сообщения участников</p>
+                  <ol class="chat-messages" id="messages-list" aria-label="Сообщения участников" hidden></ol>
+                </div>
+                <form id="chat-form" class="chat-form">
+                  <label class="visually-hidden" for="chat-name">Твоё имя</label>
+                  <input id="chat-name" name="name" autocomplete="given-name" placeholder="Твоё имя" required maxlength="50">
+                  <label class="visually-hidden" for="chat-message">Напиши поздравление</label>
+                  <textarea id="chat-message" name="message" rows="2" placeholder="Напиши поздравление…" required maxlength="500"></textarea>
+                  <button class="control green" type="submit"><img src="/assets/send-small.svg" width="16" height="16" alt="">Отправить</button>
+                  <p class="form-notice" id="chat-notice" role="status"></p>
+                </form>
+              </div>
             </div>
           </div>
         </section>
