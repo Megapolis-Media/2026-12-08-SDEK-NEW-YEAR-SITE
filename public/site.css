@@ -479,34 +479,73 @@ main::after {
 .archive-records { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 25px; margin-top: 30px; }
 .record {
   --lid-height: clamp(60px, 7vw, 105px);
+  --gift-headroom: clamp(88px, 8.5vw, 130px);
+  --gift-rim: calc(var(--gift-headroom) + var(--lid-height) * .8);
+  --record-open: 1;
   --card-inset: clamp(16px, 1.8vw, 26px);
   position: relative;
   isolation: isolate;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--lid-height) + var(--card-inset)) var(--card-inset) var(--card-inset);
+  padding: calc(var(--gift-headroom) + var(--lid-height) + var(--card-inset)) var(--card-inset) var(--card-inset);
 }
-.record-yellow { --box-body: url("/assets/yellow-body.webp"); --box-lid: url("/assets/yellow-lid.webp"); }
-.record-red { --box-body: url("/assets/red-body.webp"); --box-lid: url("/assets/red-lid.webp"); }
-.record-green { --box-body: url("/assets/green-body.webp"); --box-lid: url("/assets/green-lid.webp"); }
+.record-yellow { --box-body: url("/assets/yellow-body.webp"); --box-lid: url("/assets/yellow-lid.webp"); --box-inside: #8c4a27; }
+.record-red { --box-body: url("/assets/red-body.webp"); --box-lid: url("/assets/red-lid.webp"); --box-inside: #864041; }
+.record-green { --box-body: url("/assets/green-body.webp"); --box-lid: url("/assets/green-lid.webp"); --box-inside: #173a32; }
 .record::before,
 .record::after {
   content: "";
   position: absolute;
-  z-index: -1;
   pointer-events: none;
   background: var(--box-art) center / 100% 100% no-repeat;
 }
 .record::before {
   --box-art: var(--box-body);
-  inset: calc(var(--lid-height) * .8) 1.5% 0;
+  z-index: -1;
+  inset: var(--gift-rim) 1.5% 0;
   filter: drop-shadow(0 8px 7px #4435634d);
 }
 .record::after {
   --box-art: var(--box-lid);
-  inset: 0 0 auto;
+  inset: var(--gift-headroom) 0 auto;
   height: var(--lid-height);
+  transform-origin: 8% 93%;
+  transform: translateY(calc(var(--record-open) * -29%)) rotate(calc(var(--record-open) * -11deg));
+}
+.record-prize {
+  position: absolute;
+  z-index: 1;
+  inset: 0 1.5% auto;
+  height: var(--gift-rim);
+  overflow: clip;
+  pointer-events: none;
+}
+.record-prize::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 23%;
+  background: linear-gradient(178deg, transparent, var(--box-inside)), var(--box-body) center top / 100% auto;
+  clip-path: polygon(0 100%, 8% 0, 92% 0, 100% 100%);
+  scale: 1 var(--record-open);
+  transform-origin: center bottom;
+}
+.record-prize img {
+  position: absolute;
+  inset: 0 3% auto;
+  width: 94%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  translate: 0 calc((1 - var(--record-open)) * 80%);
+  opacity: var(--record-open);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .archive.is-animated .record:not(.is-open) { --record-open: 0; }
+  .record.is-open::after { transition: transform .66s cubic-bezier(.2,.8,.25,1); }
+  .record.is-open .record-prize::before { transition: scale .42s .13s ease-out; }
+  .record.is-open .record-prize img { transition: translate .68s .16s cubic-bezier(.18,.67,.24,1), opacity .36s .15s ease-out; }
 }
 .record-card {
   display: flex;
@@ -637,7 +676,7 @@ dialog::backdrop { background: #1d18397a; }
   .chat-envelope .chat-messages { min-height: 70px; max-height: 105px; }
   .archive { max-width: 460px; margin-top: 35px; }
   .archive-records { grid-template-columns: 1fr; gap: 24px; margin-top: 20px; }
-  .record { --lid-height: min(22vw, 102px); }
+  .record { --lid-height: min(22vw, 102px); --gift-headroom: clamp(86px, 27vw, 135px); }
   .record-card { padding-inline: 13px; }
   .record-copy { padding: 17px 7px 3px; }
   .record-copy h3 { min-height: 2.2em; font-size: 24px; }
