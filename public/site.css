@@ -520,7 +520,6 @@ main::after {
 }
 .record-cover { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px; outline: 1.5px dashed #b8abc9; outline-offset: 5px; }
 .record-cover > img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-.cover-brand { position: absolute; display: flex; align-items: center; gap: 4px; top: 17px; left: 16px; color: #172746; font-size: 19px; font-weight: 800; }
 .record-copy { display: flex; flex: 1; flex-direction: column; padding: 22px 10px 7px; }
 .record-copy time { font-size: clamp(14px, 1.45vw, 20px); font-weight: 700; color: #514968; }
 .record-copy h3 { margin: 11px 0 16px; font-size: clamp(20px, 2.18vw, 31px); font-weight: 800; line-height: 1.09; letter-spacing: -.04em; }
@@ -640,8 +639,6 @@ dialog::backdrop { background: #1d18397a; }
   .archive-records { grid-template-columns: 1fr; gap: 24px; margin-top: 20px; }
   .record { --lid-height: min(22vw, 102px); }
   .record-card { padding-inline: 13px; }
-  .cover-brand { font-size: 16px; top: 13px; left: 13px; }
-  .cover-brand img { width: 55px; height: auto; }
   .record-copy { padding: 17px 7px 3px; }
   .record-copy h3 { min-height: 2.2em; font-size: 24px; }
   .record-copy time, .record-action { font-size: 16px; }
