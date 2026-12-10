@@ -11,7 +11,7 @@ const pinEnd = .78;
 const closedViewWidth = 124;
 const giftCenter = 468.5;
 const giftFloor = 441;
-const deliveryDuration = 1180;
+const deliveryDuration = 1550;
 
 function deliveryPath(from, to, crestY, progress) {
   const controlX = to.x - (from.x - to.x) / 2;
