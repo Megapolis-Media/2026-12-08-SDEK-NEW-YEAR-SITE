@@ -11,7 +11,7 @@ const pinEnd = .78;
 const closedViewWidth = 124;
 const giftCenter = 468.5;
 const giftFloor = 441;
-const deliveryDuration = 1050;
+const deliveryDuration = 1180;
 
 function deliveryPath(from, to, crestY, progress) {
   const controlX = to.x - (from.x - to.x) / 2;
@@ -114,12 +114,12 @@ export function mountStory() {
 
     const now = performance.now();
     deliveryStarted ??= now;
-    const scrollProgress = distance / Math.min(240, window.innerHeight * .28);
+    const scrollProgress = 1.08 * distance / Math.min(240, window.innerHeight * .28);
     const elapsed = (now - deliveryStarted) / deliveryDuration;
     // Keep the takeoff visible during a wheel flick and let the letter land when scrolling pauses.
     const deliveryProgress = distance >= window.innerHeight * .7
       ? 1
-      : clamp(Math.max(elapsed, Math.min(scrollProgress, elapsed * 1.3)));
+      : clamp(Math.max(elapsed, Math.min(scrollProgress, elapsed * 1.18)));
     const flight = phase(deliveryProgress, 0, .86);
     const reveal = phase(deliveryProgress, .86, 1);
     chatPanel.inert = reveal < .97;
