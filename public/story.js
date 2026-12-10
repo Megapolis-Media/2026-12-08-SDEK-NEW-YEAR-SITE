@@ -56,6 +56,8 @@ export function mountStory() {
   const broadcastLayer = stage.querySelector(".story-broadcast");
   const broadcast = document.querySelector("#broadcast");
   const chat = document.querySelector("#chat");
+  const archive = document.querySelector("#archive");
+  const archiveGifts = [...archive.querySelectorAll(".record")];
   const broadcastHome = broadcast.parentElement;
   const delivery = chat.querySelector(".chat-delivery");
   const chatPanel = chat.querySelector(".chat-panel");
@@ -75,6 +77,18 @@ export function mountStory() {
 
   const stickyTop = () => parseFloat(getComputedStyle(stage).top) || 0;
   const travel = () => section.offsetHeight - stage.offsetHeight;
+
+  function drawArchive() {
+    if (reduced.matches) return;
+    const height = window.innerHeight;
+    const range = Math.min(210, height * .28);
+    const tops = archiveGifts.map(gift => gift.getBoundingClientRect().top);
+    archiveGifts.forEach((gift, index) => {
+      const progress = (height * .88 - tops[index]) / range;
+      gift.style.setProperty("--record-scroll-open", phase(progress, 0, .8));
+      gift.style.setProperty("--record-scroll-rise", phase(progress, .17, 1));
+    });
+  }
 
   function drawBroadcast(progress) {
     const flight = phase(progress, .008, .178);
@@ -154,6 +168,7 @@ export function mountStory() {
 
   function draw() {
     scheduled = 0;
+    drawArchive();
     const width = scene.clientWidth;
     const height = scene.clientHeight;
     if (!width || !height) return;
@@ -284,7 +299,8 @@ export function mountStory() {
   reduced.addEventListener("change", applyPreference);
   short.addEventListener("change", applyPreference);
   narrow.addEventListener("change", requestDraw);
-  new ResizeObserver(requestDraw).observe(stage);
+  const sizes = new ResizeObserver(requestDraw);
+  for (const element of [stage, chat, archive]) sizes.observe(element);
   addEventListener("scroll", requestDraw, { passive: true });
   addEventListener("hashchange", goToHash);
   applyPreference();

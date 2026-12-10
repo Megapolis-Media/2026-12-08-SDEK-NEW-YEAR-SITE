@@ -145,19 +145,6 @@ for (const record of $$("[data-episode]")) {
   });
 }
 
-if ("IntersectionObserver" in window) {
-  const archive = $("#archive");
-  const opening = new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add("is-open");
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: .22 });
-  archive.classList.add("is-animated");
-  for (const record of archive.querySelectorAll(".record")) opening.observe(record);
-}
-
 function setRadioState(text, playing = false) {
   $("#radio-state").textContent = text;
   player.classList.toggle("is-playing", playing);

@@ -485,6 +485,7 @@ main::after {
   --box-depth: clamp(22px, 2.8vw, 41px);
   --prize-depth: clamp(29px, 3vw, 43px);
   --record-open: 1;
+  --record-rise: 1;
   --card-inset: clamp(16px, 1.8vw, 26px);
   position: relative;
   isolation: isolate;
@@ -574,8 +575,8 @@ main::after {
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  translate: 0 calc(var(--prize-depth) + (1 - var(--record-open)) * 80%);
-  opacity: var(--record-open);
+  translate: 0 calc(var(--prize-depth) + (1 - var(--record-rise)) * 80%);
+  opacity: min(1, var(--record-rise) * 2.8);
   filter: drop-shadow(1px 5px 4px #27142686);
 }
 .record-prize::after {
@@ -587,15 +588,14 @@ main::after {
     url("/assets/tinsel-silver.webp") left bottom / 53% auto no-repeat,
     url("/assets/tinsel-gold.webp") right 72% / 56% auto no-repeat;
   filter: drop-shadow(0 1px 1px #4126337a);
-  translate: 0 calc((1 - var(--record-open)) * 100%);
-  opacity: var(--record-open);
+  translate: 0 calc((1 - var(--record-rise)) * 100%);
+  opacity: min(1, var(--record-rise) * 2.8);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .archive.is-animated .record:not(.is-open) { --record-open: 0; }
-  .record.is-open::after { transition: transform .66s cubic-bezier(.2,.8,.25,1); }
-  .record.is-open .record-opening { transition: scale .42s .13s ease-out; }
-  .record.is-open .record-prize img { transition: translate .68s .16s cubic-bezier(.18,.67,.24,1), opacity .36s .15s ease-out; }
-  .record.is-open .record-prize::after { transition: translate .5s .23s ease-out, opacity .33s .21s ease-out; }
+  .record {
+    --record-open: var(--record-scroll-open, 1);
+    --record-rise: var(--record-scroll-rise, 1);
+  }
 }
 .record-card {
   display: flex;
