@@ -184,7 +184,7 @@ function serve(request, response, pathname) {
 const server = createServer(async (request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");
   response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' https:; frame-src https://kinescope.io https://*.kinescope.io; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  response.setHeader("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' https:; frame-src https://facecast.net https://kinescope.io https://*.kinescope.io; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   try {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
     if (pathname.startsWith("/api/")) await api(request, response, pathname);

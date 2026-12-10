@@ -10,7 +10,10 @@ const play = $("#play");
 const playText = play.querySelector("span");
 const mute = $("#mute");
 const volume = $("#volume");
+const broadcastScreen = $(".broadcast-screen");
+const broadcastPlaceholder = broadcastScreen.firstElementChild;
 let event;
+let broadcastUrl = "";
 let focused;
 let volumeBeforeMute = 65;
 let lastMessageIds = "";
@@ -54,25 +57,43 @@ function external(label, href) {
   return node("a", label, { href, target: "_blank", rel: "noopener" });
 }
 
-function showVideo(title, url) {
-  if (!url) {
-    openDialog(title, [node("p", title === "Смотреть эфир" ? schedule() : "Ссылка на запись пока не добавлена.")]);
-    return;
-  }
+function videoFrame(title, url) {
   const link = new URL(url);
   const code = /^\/(?:embed\/)?([\w-]+)\/?$/.exec(link.pathname)?.[1];
+  let src;
   if (link.hostname === "kinescope.io" && code) {
     const videoId = code === "dyr4rVxPYBjjfebnQUkbiH" ? "65b4e871-89b7-4e4f-bbc8-43c84109bae3" : code;
-    const iframe = node("iframe", "", {
-      src: `https://kinescope.io/embed/${videoId}`,
-      title,
-      allow: "autoplay; fullscreen; picture-in-picture; encrypted-media",
-      allowfullscreen: "",
-    });
-    openDialog(title, [iframe, external("Открыть видеоплеер отдельно", url)]);
+    src = `https://kinescope.io/embed/${videoId}`;
+  } else if (link.origin === "https://facecast.net" && /^\/w\/[\w-]+\/?$/.test(link.pathname)) {
+    link.searchParams.set("autorun", "false");
+    src = link.href;
+  }
+  if (!src) return null;
+  return node("iframe", "", {
+    src, title,
+    allow: "autoplay; fullscreen; picture-in-picture; encrypted-media",
+    allowfullscreen: "",
+  });
+}
+
+function showVideo(title, url) {
+  if (!url) {
+    openDialog(title, [node("p", "Ссылка на запись пока не добавлена.")]);
     return;
   }
-  openDialog(title, [external("Открыть трансляцию или запись", url)]);
+  const frame = videoFrame(title, url);
+  openDialog(title, frame
+    ? [frame, external("Открыть видеоплеер отдельно", url)]
+    : [external("Открыть трансляцию или запись", url)]);
+}
+
+function renderBroadcast(url) {
+  $("#broadcast-schedule").textContent = schedule();
+  if (broadcastUrl === url) return;
+  broadcastUrl = url;
+  const frame = url && videoFrame("Прямой эфир СДЭК FM", url);
+  if (frame) frame.loading = "lazy";
+  broadcastScreen.replaceChildren(frame || (url ? external("Открыть прямой эфир", url) : broadcastPlaceholder));
 }
 
 function showContacts(support = false) {
@@ -102,7 +123,7 @@ for (const control of $$("[data-dialog]")) {
     switch (control.dataset.dialog) {
       case "support": showContacts(true); break;
       case "messages": showContacts(); break;
-      case "live": showVideo("Смотреть эфир", event?.videoUrl); break;
+      case "live": goToStory("broadcast"); break;
     }
   });
 }
@@ -172,6 +193,7 @@ function renderSettings(settings) {
     setRadioState("В ожидании");
   }
   event = settings;
+  renderBroadcast(settings.videoUrl);
   document.title = `${settings.title} · СДЭК FM`;
   $("#event-title").textContent = settings.title;
   const description = $("#event-description");
@@ -262,7 +284,7 @@ $("#chat-form").addEventListener("submit", async submit => {
   }
 });
 
-mountStory();
+const goToStory = mountStory();
 const readSettings = () => request("/api/event").then(renderSettings).catch(() => {});
 readSettings();
 readMessages();
