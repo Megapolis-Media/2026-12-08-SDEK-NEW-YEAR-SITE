@@ -153,7 +153,7 @@ main::after {
 .experience.story-motion {
   --stage-height: max(var(--picture-height), 100svh);
   --story-top: var(--player-clearance);
-  height: calc(var(--stage-height) + 310svh);
+  height: calc(var(--stage-height) + 242svh);
 }
 .hero-stage { position: relative; height: var(--stage-height); }
 .story-motion .hero-stage {
@@ -207,18 +207,34 @@ main::after {
   aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, #fff8cc 0, #ffe19a99 19%, #ffd9724d 43%, transparent 72%);
-  opacity: .14;
+  background: radial-gradient(circle, #fffbea 0, #ffe4a8d9 19%, #ffcc5880 40%, transparent 72%);
+  opacity: var(--light-low, .2);
+}
+.scene-light.ornament { background: radial-gradient(circle, #fffbe6 0, #ffe4a6b0 25%, #ffcf6659 42%, transparent 72%); }
+.scene-light.lamp {
+  --light-peak: 1;
+  background: radial-gradient(ellipse, #fffbe4 0, #ffe09aa3 28%, #ffc3576b 45%, transparent 72%);
+}
+.scene-light.star {
+  --light-low: .09;
+  --light-peak: .82;
+  background: radial-gradient(circle, #fff 0, #f8f6ffd4 13%, #d7ddff70 35%, transparent 71%);
+}
+.scene-light.moon {
+  --light-period: 6.4s;
+  --light-low: .14;
+  --light-peak: .68;
+  background: radial-gradient(circle, #fff9dbd9 0, #fff4d9a3 23%, #e1dcff54 42%, transparent 71%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scene-light { animation: light-twinkle var(--light-period) var(--light-delay) ease-in-out infinite; }
+  .scene-light { animation: light-twinkle var(--light-period, var(--light-base-period)) var(--light-delay) ease-in-out infinite; }
 }
 @keyframes light-twinkle {
-  0%, 100% { opacity: .08; }
-  39% { opacity: .57; }
-  61% { opacity: .16; }
+  0%, 100% { opacity: var(--light-low, .2); }
+  44% { opacity: var(--light-peak, .95); }
 }
 .world .scene-title { left: 446px; top: 393.2px; width: auto; height: 10px; transform: translateX(-50%); opacity: 0; }
+.gift-objects { position: absolute; inset: 0; transform-origin: 468.5px 441px; transform: scale(var(--gift-size, 1)); }
 .animated-gift { position: absolute; left: var(--gift-x); top: 422px; width: 37px; height: 19px; opacity: 0; }
 .story-motion .animated-gift { opacity: 1; }
 .animated-gift.yellow { --inside: #793f16; --box-art: url("/assets/yellow-body.webp"); --item-width: 62%; --item-left: 26%; }
@@ -259,6 +275,7 @@ main::after {
   width: 94.7%;
   transform: rotate(3deg);
   perspective: 700px;
+  opacity: var(--envelope-opacity, 1);
 }
 .envelope-paper, .envelope-flap-inner img { display: block; width: 100%; height: auto; }
 .envelope-flap {
@@ -354,13 +371,17 @@ main::after {
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: var(--row-gap);
 }
-.gift-caption-row article { padding: 11% 6%; }
+.gift-caption-row article { padding: 9% 6%; container-type: inline-size; }
 .gift-copy { color: #26293f; }
 .gift-copy :is(h2,h3) { font-size: clamp(17px, 2.23vw, 34px); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
 .gift-copy p { margin-top: .35em; font-size: clamp(12px, 1.42vw, 22px); line-height: 1.35; }
 .gift-copy a { display: inline-block; margin-top: .7em; font-size: clamp(12px, 1.38vw, 21px); font-weight: 800; }
 .gift-copy a:hover { text-decoration: underline; }
 .green-copy { color: #fffaf0; }
+@media (min-width: 901px) {
+  .gift-caption-row h2 { font-size: clamp(14px, 7.5cqw, 32px); }
+  .gift-caption-row p, .gift-caption-row a { font-size: clamp(11px, 5.2cqw, 20px); }
+}
 
 .snow-content {
   padding: 45px 0 75px;
@@ -376,6 +397,7 @@ main::after {
 .static-gift .gift-copy p { font-size: clamp(10px, 4.4cqw, 16px); }
 .static-gift .gift-copy a { font-size: clamp(11px, 4.45cqw, 16px); }
 .has-story main .participation { display: none; }
+.has-story .snow-content { padding-top: 26px; }
 
 .broadcast {
   max-width: 970px;
@@ -410,26 +432,31 @@ main::after {
 .broadcast-screen iframe { display: block; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--lavender); }
 
 .chat-envelope {
+  position: relative;
   max-width: 1060px;
+  padding-bottom: clamp(36px, 5vw, 72px);
+}
+.chat-delivery {
+  position: absolute;
+  inset: 28px auto auto 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  transform: rotate(2deg);
+  transform-origin: center top;
+  pointer-events: none;
+}
+.chat-panel {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  width: 100%;
   padding: clamp(24px, 5vw, 65px);
   border: 1px solid #fff9ee;
   border-radius: 22px;
   background: #faecdf url("/assets/broadcast-postcard.webp") center / 100% 100% no-repeat;
   box-shadow: 0 12px 26px #25234632;
   opacity: var(--chat-opacity, 1);
-}
-.chat-delivery {
-  position: absolute;
-  z-index: 3;
-  inset: 0 auto auto 0;
-  width: min(45vw, 300px);
-  height: auto;
-  transform-origin: center top;
-  pointer-events: none;
-}
-.chat-panel {
-  margin: 0 auto;
-  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, .7fr) minmax(0, 1.13fr);
   gap: clamp(16px, 5vw, 75px);
@@ -561,8 +588,9 @@ dialog::backdrop { background: #1d18397a; }
   .participation-cards { grid-template-columns: 1fr; gap: 14px; margin-top: 17px; max-width: 390px; }
   .participation { max-width: 430px; margin-bottom: 36px; }
   .snow-content { padding-top: 34px; padding-bottom: 34px; }
-  .chat-envelope { max-width: 560px; padding: 23px 17px 19px; }
-  .chat-panel { grid-template-columns: 1fr; gap: 12px; }
+  .chat-envelope { max-width: 560px; padding-bottom: 42px; }
+  .chat-delivery { top: 39px; height: calc(100% - 18px); }
+  .chat-panel { padding: 23px 17px 19px; grid-template-columns: 1fr; gap: 12px; }
   .chat-intro { padding: 0 2px; }
   .chat-icon { width: 44px; height: 44px; margin-bottom: 12px; }
   .chat-intro p { margin-top: 11px; font-size: 14px; }

@@ -7,7 +7,10 @@ const panoramaWidth = 941;
 const compositionTop = 124;
 const foregroundBottom = 554;
 const broadcastStop = .22;
+const pinEnd = .78;
 const closedViewWidth = 124;
+const giftCenter = 468.5;
+const giftFloor = 441;
 
 function windPath(from, to, progress) {
   const dx = to.x - from.x;
@@ -49,13 +52,14 @@ export function mountStory() {
   const heading = scene.querySelector(".scene-title");
   const captions = stage.querySelector(".gift-caption-row");
   const announcement = stage.querySelector(".announcement");
+  const postcard = announcement.querySelector(".postcard");
   const heroContent = announcement.parentElement;
   const broadcastLayer = stage.querySelector(".story-broadcast");
   const broadcast = document.querySelector("#broadcast");
   const chat = document.querySelector("#chat");
   const broadcastHome = broadcast.parentElement;
-  const main = section.parentElement;
-  const delivery = main.querySelector(".chat-delivery");
+  const delivery = chat.querySelector(".chat-delivery");
+  const chatPanel = chat.querySelector(".chat-panel");
   const gifts = [...scene.querySelectorAll(".animated-gift")].map((gift, index) => ({
     lid: gift.querySelector(".gift-lid"),
     prize: gift.querySelector(".gift-prize"),
@@ -68,6 +72,7 @@ export function mountStory() {
   const narrow = matchMedia("(max-width: 900px)");
   let scheduled = 0;
   let enabled = false;
+  let deliveryStarted = null;
 
   const stickyTop = () => parseFloat(getComputedStyle(stage).top) || 0;
   const travel = () => section.offsetHeight - stage.offsetHeight;
@@ -77,43 +82,61 @@ export function mountStory() {
     const videoFade = phase(progress, .092, .127) * (1 - phase(progress, .28, .355));
     const videoContent = phase(progress, .125, .168);
     const origin = {
-      x: heroContent.offsetLeft + announcement.offsetLeft + announcement.offsetWidth / 2,
-      y: heroContent.offsetTop + announcement.offsetTop + announcement.offsetHeight / 2,
+      x: heroContent.offsetLeft + announcement.offsetLeft + postcard.offsetLeft + postcard.offsetWidth / 2,
+      y: heroContent.offsetTop + announcement.offsetTop + postcard.offsetTop + postcard.offsetHeight / 2,
     };
     const videoCenter = panelCenter(broadcastLayer, broadcast);
-    const pose = windPath(origin, videoCenter, flight);
-    const videoScale = announcement.offsetWidth / broadcast.offsetWidth;
+    const dx = videoCenter.x - origin.x;
+    const dy = videoCenter.y - origin.y;
+    const videoScale = postcard.offsetWidth / broadcast.offsetWidth;
     const grow = 1 + (1 / videoScale - 1) * flight;
-    announcement.style.transform = flight
-      ? `translate(${pose.x - origin.x}px, ${pose.y - origin.y}px) rotate(${pose.angle}deg) scale(${grow})`
+    postcard.style.transform = flight
+      ? `translate(${dx * flight}px, ${dy * flight}px) scale(${grow}) rotate(-3.5deg)`
       : "";
     section.style.setProperty("--announcement-opacity", 1 - phase(progress, .119, .151));
+    announcement.style.setProperty("--envelope-opacity", 1 - phase(progress, .008, .052));
     announcement.style.setProperty("--announcement-copy", 1 - phase(progress, .071, .105));
     paintPanel(broadcastLayer, broadcast, videoFade, videoFade > .97,
-      `translate(${pose.x - videoCenter.x}px, ${pose.y - videoCenter.y}px) rotate(${pose.angle}deg) scale(${videoScale + (1 - videoScale) * flight})`);
+      `translate(${-dx * (1 - flight)}px, ${-dy * (1 - flight)}px) scale(${videoScale + (1 - videoScale) * flight})`);
     broadcast.style.setProperty("--video-content", videoContent);
   }
 
   function drawDelivery(progress, camera) {
     const releaseTop = section.getBoundingClientRect().bottom - stage.offsetHeight;
-    const chatBox = chat.getBoundingClientRect();
-    const available = chatBox.top - releaseTop;
-    const landing = available - player.offsetHeight - 28;
-    const flight = progress < 1 ? 0 : phase(stickyTop() - releaseTop, 0, landing);
-    const reveal = phase(flight, .69, .97);
-    chat.inert = reveal < .97;
-    chat.style.setProperty("--chat-opacity", reveal);
-    delivery.hidden = !flight || flight >= 1;
-    if (delivery.hidden) return;
+    const distance = stickyTop() - releaseTop;
+    if (progress < 1 || distance <= 0) {
+      deliveryStarted = null;
+      delivery.style.opacity = 0;
+      chatPanel.inert = true;
+      chatPanel.style.setProperty("--chat-opacity", 0);
+      return;
+    }
 
-    const mainBox = main.getBoundingClientRect();
-    const floor = Math.max(441 * camera.scaleY - camera.y, captions.offsetTop + captions.offsetHeight);
-    const start = { x: 512 * camera.scale - camera.x, y: releaseTop - mainBox.top + floor + 28 };
-    const end = { x: chatBox.left - mainBox.left + chatBox.width / 2, y: chatBox.top - mainBox.top + chatBox.height * .18 };
+    const now = performance.now();
+    deliveryStarted ??= now;
+    const durationPixels = Math.min(205, innerHeight * .24);
+    // Let the letter finish landing if the visitor pauses midway through scrolling.
+    const deliveryProgress = clamp(Math.max(distance / durationPixels, (now - deliveryStarted) / 650));
+    const flight = phase(deliveryProgress, 0, .8);
+    const reveal = phase(deliveryProgress, .8, 1);
+    chatPanel.inert = reveal < .97;
+    chatPanel.style.setProperty("--chat-opacity", reveal);
+    delivery.style.opacity = phase(deliveryProgress, 0, .12);
+    if (flight === 1) {
+      delivery.style.transform = "";
+      if (deliveryProgress < 1) requestDraw();
+      return;
+    }
+
+    const chatBox = chat.getBoundingClientRect();
+    const floor = Math.max(giftFloor * camera.scaleY - camera.y, captions.offsetTop + captions.offsetHeight);
+    const giftX = giftCenter + (512 - giftCenter) * camera.giftSize;
+    const start = { x: giftX * camera.scale - camera.x, y: releaseTop + floor + 12 };
+    const end = { x: chatBox.left + delivery.offsetLeft + delivery.offsetWidth / 2, y: chatBox.top + delivery.offsetTop };
     const pose = windPath(start, end, flight);
-    const scale = .24 + .76 * flight;
-    delivery.style.opacity = phase(flight, 0, .13) * (1 - phase(flight, .69, .94));
-    delivery.style.transform = `translate(${pose.x}px, ${Math.max(start.y, pose.y)}px) translateX(-50%) rotate(${pose.angle}deg) scale(${scale})`;
+    const scale = .065 + .935 * flight;
+    delivery.style.transform = `translate(${pose.x - end.x}px, ${Math.max(start.y, pose.y) - end.y}px) rotate(${2 + pose.angle}deg) scale(${scale})`;
+    requestDraw();
   }
 
   function draw() {
@@ -121,9 +144,11 @@ export function mountStory() {
     const width = scene.clientWidth;
     const height = scene.clientHeight;
     if (!width || !height) return;
-    const progress = enabled ? clamp((stickyTop() - section.getBoundingClientRect().top) / travel()) : 0;
+    const pinnedProgress = enabled ? clamp((stickyTop() - section.getBoundingClientRect().top) / travel()) : 0;
+    const progress = pinnedProgress * pinEnd;
     const giftsProgress = clamp((progress - .345) / .42);
     const zoom = phase(giftsProgress, 0, .58);
+    const giftSize = 1 - .2 * zoom;
     const closeWidth = closedViewWidth;
     const cropWidth = panoramaWidth * (closeWidth / panoramaWidth) ** zoom;
     const position = (panoramaWidth - cropWidth) / (panoramaWidth - closeWidth);
@@ -140,6 +165,7 @@ export function mountStory() {
     const scaleY = Math.min(scale, height / 71) + (initialScaleY - initialScale) * (1 - position);
     const y = initialY * (1 - position) + position * Math.max(0, 410.8 * scaleY - height / 2);
     world.style.transform = `translate(${-x}px, ${-y}px) scale(${scale}, ${scaleY})`;
+    world.style.setProperty("--gift-size", giftSize);
     const closeUp = phase(giftsProgress, .065, .215);
     background.style.opacity = closeUp;
     blendLights(closeUp);
@@ -165,14 +191,16 @@ export function mountStory() {
     captions.hidden = !reveal;
     captions.inert = reveal < .95;
     captions.style.opacity = reveal;
-    captions.style.setProperty("--row-left", `${410 * scale - x}px`);
-    captions.style.setProperty("--row-top", `${422 * scaleY - y}px`);
-    captions.style.setProperty("--row-width", `${117 * scale}px`);
-    captions.style.setProperty("--row-height", `${19 * scaleY}px`);
-    captions.style.setProperty("--row-gap", `${3 * scale}px`);
+    const rowLeft = giftCenter + (410 - giftCenter) * giftSize;
+    const rowHeight = 19 * giftSize;
+    captions.style.setProperty("--row-left", `${rowLeft * scale - x}px`);
+    captions.style.setProperty("--row-top", `${(giftFloor - rowHeight) * scaleY - y}px`);
+    captions.style.setProperty("--row-width", `${117 * giftSize * scale}px`);
+    captions.style.setProperty("--row-height", `${rowHeight * scaleY}px`);
+    captions.style.setProperty("--row-gap", `${3 * giftSize * scale}px`);
     if (enabled) {
       drawBroadcast(progress);
-      drawDelivery(progress, { scale, scaleY, x, y });
+      drawDelivery(pinnedProgress, { scale, scaleY, x, y, giftSize });
     }
   }
 
@@ -188,14 +216,17 @@ export function mountStory() {
     if (broadcast.parentElement !== destination) destination.append(broadcast);
     broadcastLayer.hidden = !enabled;
     if (!enabled) {
-      announcement.style.transform = "";
+      postcard.style.transform = "";
       announcement.style.removeProperty("--announcement-copy");
+      announcement.style.removeProperty("--envelope-opacity");
       broadcast.style.transform = "";
       broadcast.style.removeProperty("--video-content");
       section.style.removeProperty("--announcement-opacity");
-      chat.style.removeProperty("--chat-opacity");
-      chat.inert = false;
-      delivery.hidden = true;
+      chatPanel.style.removeProperty("--chat-opacity");
+      chatPanel.inert = false;
+      delivery.style.opacity = "";
+      delivery.style.transform = "";
+      deliveryStarted = null;
     }
     draw();
   }
@@ -203,7 +234,7 @@ export function mountStory() {
   function goTo(id, focus = true) {
     const panel = document.getElementById(id);
     if (enabled && id === "broadcast") {
-      window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - stickyTop() + broadcastStop * travel(), behavior: "instant" });
+      window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - stickyTop() + broadcastStop / pinEnd * travel(), behavior: "instant" });
     } else {
       panel.scrollIntoView();
     }
