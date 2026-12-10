@@ -481,6 +481,7 @@ main::after {
   --lid-height: clamp(60px, 7vw, 105px);
   --gift-headroom: clamp(88px, 8.5vw, 130px);
   --gift-rim: calc(var(--gift-headroom) + var(--lid-height) * .8);
+  --prize-depth: clamp(29px, 3vw, 43px);
   --record-open: 1;
   --card-inset: clamp(16px, 1.8vw, 26px);
   position: relative;
@@ -490,9 +491,9 @@ main::after {
   flex-direction: column;
   padding: calc(var(--gift-headroom) + var(--lid-height) + var(--card-inset)) var(--card-inset) var(--card-inset);
 }
-.record-yellow { --box-body: url("/assets/yellow-body.webp"); --box-lid: url("/assets/yellow-lid.webp"); --box-inside: #8c4a27; }
-.record-red { --box-body: url("/assets/red-body.webp"); --box-lid: url("/assets/red-lid.webp"); --box-inside: #864041; }
-.record-green { --box-body: url("/assets/green-body.webp"); --box-lid: url("/assets/green-lid.webp"); --box-inside: #173a32; }
+.record-yellow { --box-body: url("/assets/yellow-body.webp"); --box-lid: url("/assets/yellow-lid.webp"); --box-inside: #89501d; }
+.record-red { --box-body: url("/assets/red-body.webp"); --box-lid: url("/assets/red-lid.webp"); --box-inside: #7e333b; }
+.record-green { --box-body: url("/assets/green-body.webp"); --box-lid: url("/assets/green-lid.webp"); --box-inside: #14332d; }
 .record::before,
 .record::after {
   content: "";
@@ -525,20 +526,29 @@ main::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 23%;
-  background: linear-gradient(178deg, transparent, var(--box-inside)), var(--box-body) center top / 100% auto;
-  clip-path: polygon(0 100%, 8% 0, 92% 0, 100% 100%);
+  height: 19%;
+  background: linear-gradient(180deg, #20152a60, transparent), var(--box-inside);
+  clip-path: polygon(0 100%, 6% 0, 94% 0, 100% 100%);
   scale: 1 var(--record-open);
   transform-origin: center bottom;
 }
 .record-prize img {
   position: absolute;
-  inset: 0 3% auto;
-  width: 94%;
+  inset: 0 5% auto;
+  width: 90%;
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  translate: 0 calc((1 - var(--record-open)) * 80%);
+  translate: 0 calc(var(--prize-depth) + (1 - var(--record-open)) * 80%);
+  opacity: var(--record-open);
+}
+.record-prize::after {
+  content: "";
+  position: absolute;
+  inset: auto 2% -2px;
+  height: clamp(23px, 2.45vw, 35px);
+  background: url("/assets/tinsel-gold.webp") center bottom / 100% 100% no-repeat;
+  translate: 0 calc((1 - var(--record-open)) * 100%);
   opacity: var(--record-open);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -546,6 +556,7 @@ main::after {
   .record.is-open::after { transition: transform .66s cubic-bezier(.2,.8,.25,1); }
   .record.is-open .record-prize::before { transition: scale .42s .13s ease-out; }
   .record.is-open .record-prize img { transition: translate .68s .16s cubic-bezier(.18,.67,.24,1), opacity .36s .15s ease-out; }
+  .record.is-open .record-prize::after { transition: translate .5s .23s ease-out, opacity .33s .21s ease-out; }
 }
 .record-card {
   display: flex;
