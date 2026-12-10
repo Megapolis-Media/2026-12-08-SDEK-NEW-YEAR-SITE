@@ -11,18 +11,17 @@ const pinEnd = .78;
 const closedViewWidth = 124;
 const giftCenter = 468.5;
 const giftFloor = 441;
+const deliveryDuration = 1050;
 
-function windPath(from, to, progress) {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const distance = Math.max(1, Math.hypot(dx, dy));
-  const arc = Math.sin(Math.PI * progress);
-  const turn = arc * Math.sin(2 * Math.PI * progress);
-  const sway = Math.min(64, distance * .25) * turn;
+function deliveryPath(from, to, crestY, progress) {
+  const controlX = to.x - (from.x - to.x) / 2;
+  const remaining = 1 - progress;
+  const rise = phase(progress, 0, .5);
+  const fall = phase(progress, .5, 1);
   return {
-    x: from.x + dx * progress - dy * sway / distance,
-    y: from.y + dy * progress + dx * sway / distance - Math.min(34, distance * .15) * arc ** 2,
-    angle: 14 * turn,
+    x: remaining ** 2 * from.x + 2 * remaining * progress * controlX + progress ** 2 * to.x,
+    y: from.y + (crestY - from.y) * rise + (to.y - crestY) * fall,
+    angle: 2 - 15 * Math.cos(2 * Math.PI * progress) * remaining,
   };
 }
 
@@ -107,6 +106,7 @@ export function mountStory() {
     if (progress < 1 || distance <= 0) {
       deliveryStarted = null;
       delivery.style.opacity = 0;
+      delivery.classList.remove("is-flying");
       chatPanel.inert = true;
       chatPanel.style.setProperty("--chat-opacity", 0);
       return;
@@ -114,14 +114,18 @@ export function mountStory() {
 
     const now = performance.now();
     deliveryStarted ??= now;
-    const durationPixels = Math.min(205, innerHeight * .24);
-    // Let the letter finish landing if the visitor pauses midway through scrolling.
-    const deliveryProgress = clamp(Math.max(distance / durationPixels, (now - deliveryStarted) / 650));
-    const flight = phase(deliveryProgress, 0, .8);
-    const reveal = phase(deliveryProgress, .8, 1);
+    const scrollProgress = distance / Math.min(240, window.innerHeight * .28);
+    const elapsed = (now - deliveryStarted) / deliveryDuration;
+    // Keep the takeoff visible during a wheel flick and let the letter land when scrolling pauses.
+    const deliveryProgress = distance >= window.innerHeight * .7
+      ? 1
+      : clamp(Math.max(elapsed, Math.min(scrollProgress, elapsed * 1.3)));
+    const flight = phase(deliveryProgress, 0, .86);
+    const reveal = phase(deliveryProgress, .86, 1);
     chatPanel.inert = reveal < .97;
     chatPanel.style.setProperty("--chat-opacity", reveal);
-    delivery.style.opacity = phase(deliveryProgress, 0, .12);
+    delivery.style.opacity = phase(deliveryProgress, 0, .075);
+    delivery.classList.toggle("is-flying", flight < 1);
     if (flight === 1) {
       delivery.style.transform = "";
       if (deliveryProgress < 1) requestDraw();
@@ -129,13 +133,22 @@ export function mountStory() {
     }
 
     const chatBox = chat.getBoundingClientRect();
-    const floor = Math.max(giftFloor * camera.scaleY - camera.y, captions.offsetTop + captions.offsetHeight);
     const giftX = giftCenter + (512 - giftCenter) * camera.giftSize;
-    const start = { x: giftX * camera.scale - camera.x, y: releaseTop + floor + 12 };
-    const end = { x: chatBox.left + delivery.offsetLeft + delivery.offsetWidth / 2, y: chatBox.top + delivery.offsetTop };
-    const pose = windPath(start, end, flight);
-    const scale = .065 + .935 * flight;
-    delivery.style.transform = `translate(${pose.x - end.x}px, ${Math.max(start.y, pose.y) - end.y}px) rotate(${2 + pose.angle}deg) scale(${scale})`;
+    const giftOpening = camera.giftBottom - camera.giftHeight * camera.giftSize;
+    const start = { x: giftX * camera.scale - camera.x, y: releaseTop + (giftOpening - 5) * camera.scaleY - camera.y };
+    const end = {
+      x: chatBox.left + delivery.offsetLeft + delivery.offsetWidth / 2,
+      y: chatBox.top + delivery.offsetTop + delivery.offsetHeight / 2,
+    };
+    const playerBottom = player.getBoundingClientRect().bottom;
+    const flightClearance = Math.min(delivery.offsetWidth * .13, 112);
+    const crestY = Math.max(playerBottom + flightClearance, Math.min(start.y - 36, window.innerHeight * .47));
+    const pose = deliveryPath(start, end, crestY, flight);
+    const scale = .09 + .91 * phase(flight, .02, 1);
+    const envelopeAspect = delivery.naturalHeight / delivery.naturalWidth;
+    const flightStretch = (delivery.offsetWidth * envelopeAspect) / delivery.offsetHeight || 1;
+    const stretch = flightStretch + (1 - flightStretch) * phase(flight, .62, 1);
+    delivery.style.transform = `translate(${pose.x - end.x}px, ${pose.y - end.y}px) rotate(${pose.angle}deg) scale(${scale}, ${scale * stretch})`;
     requestDraw();
   }
 
@@ -149,6 +162,9 @@ export function mountStory() {
     const giftsProgress = clamp((progress - .345) / .42);
     const zoom = phase(giftsProgress, 0, .58);
     const giftSize = 1 - .2 * zoom;
+    const giftHeight = 19 + 1.8 * zoom;
+    const giftLift = -2 * zoom;
+    const giftBottom = giftFloor + giftLift;
     const closeWidth = closedViewWidth;
     const cropWidth = panoramaWidth * (closeWidth / panoramaWidth) ** zoom;
     const position = (panoramaWidth - cropWidth) / (panoramaWidth - closeWidth);
@@ -166,12 +182,14 @@ export function mountStory() {
     const y = initialY * (1 - position) + position * Math.max(0, 410.8 * scaleY - height / 2);
     world.style.transform = `translate(${-x}px, ${-y}px) scale(${scale}, ${scaleY})`;
     world.style.setProperty("--gift-size", giftSize);
+    world.style.setProperty("--gift-height", `${giftHeight}px`);
+    world.style.setProperty("--gift-lift", `${giftLift}px`);
     const closeUp = phase(giftsProgress, .065, .215);
     background.style.opacity = closeUp;
     blendLights(closeUp);
     heading.style.opacity = phase(giftsProgress, .41, .58);
     section.style.setProperty("--hero-visibility", 1 - phase(giftsProgress, .045, .36));
-    const snowBelowGifts = height - (441.4 * scaleY - y) - 4;
+    const snowBelowGifts = height - ((giftBottom + .4) * scaleY - y) - 4;
     const blend = phase(giftsProgress, .35, .58) * Math.max(0, Math.min(height * .14, 100, snowBelowGifts));
     section.style.setProperty("--snow-blend", `${blend}px`);
 
@@ -192,15 +210,15 @@ export function mountStory() {
     captions.inert = reveal < .95;
     captions.style.opacity = reveal;
     const rowLeft = giftCenter + (410 - giftCenter) * giftSize;
-    const rowHeight = 19 * giftSize;
+    const rowHeight = giftHeight * giftSize;
     captions.style.setProperty("--row-left", `${rowLeft * scale - x}px`);
-    captions.style.setProperty("--row-top", `${(giftFloor - rowHeight) * scaleY - y}px`);
+    captions.style.setProperty("--row-top", `${(giftBottom - rowHeight) * scaleY - y}px`);
     captions.style.setProperty("--row-width", `${117 * giftSize * scale}px`);
     captions.style.setProperty("--row-height", `${rowHeight * scaleY}px`);
     captions.style.setProperty("--row-gap", `${3 * giftSize * scale}px`);
     if (enabled) {
       drawBroadcast(progress);
-      drawDelivery(pinnedProgress, { scale, scaleY, x, y, giftSize });
+      drawDelivery(pinnedProgress, { scale, scaleY, x, y, giftSize, giftHeight, giftBottom });
     }
   }
 
@@ -226,6 +244,7 @@ export function mountStory() {
       chatPanel.inert = false;
       delivery.style.opacity = "";
       delivery.style.transform = "";
+      delivery.classList.remove("is-flying");
       deliveryStarted = null;
     }
     draw();
@@ -237,6 +256,7 @@ export function mountStory() {
       window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - stickyTop() + broadcastStop / pinEnd * travel(), behavior: "instant" });
     } else {
       panel.scrollIntoView();
+      if (id === "chat") deliveryStarted = performance.now() - deliveryDuration;
     }
     draw();
     if (focus) panel.querySelector("h2").focus({ preventScroll: true });

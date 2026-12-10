@@ -203,39 +203,39 @@ main::after {
 .scene-lights { position: absolute; inset: 0; pointer-events: none; }
 .scene-light {
   position: absolute;
-  width: var(--light-size);
+  width: calc(var(--light-size) * 1.12);
   aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, #fffbea 0, #ffe4a8d9 19%, #ffcc5880 40%, transparent 72%);
-  opacity: var(--light-low, .2);
+  background: radial-gradient(circle, #fffdf2 0 7%, #ffe195f5 22%, #ffc55b9c 44%, transparent 72%);
+  opacity: var(--light-low, .29);
 }
-.scene-light.ornament { background: radial-gradient(circle, #fffbe6 0, #ffe4a6b0 25%, #ffcf6659 42%, transparent 72%); }
+.scene-light.ornament { background: radial-gradient(circle, #fff9db 0, #ffdb8edf 25%, #ffd16488 43%, transparent 72%); }
 .scene-light.lamp {
-  --light-peak: 1;
-  background: radial-gradient(ellipse, #fffbe4 0, #ffe09aa3 28%, #ffc3576b 45%, transparent 72%);
+  width: calc(var(--light-size) * 1.22);
+  background: radial-gradient(ellipse, #fffbea 0, #ffe09ad4 28%, #ffc35786 45%, transparent 72%);
 }
 .scene-light.star {
-  --light-low: .09;
-  --light-peak: .82;
-  background: radial-gradient(circle, #fff 0, #f8f6ffd4 13%, #d7ddff70 35%, transparent 71%);
+  --light-low: .18;
+  width: calc(var(--light-size) * 1.4);
+  background: radial-gradient(circle, #fff 0 10%, #f9f8ffe8 22%, #dce1ff98 37%, transparent 71%);
 }
 .scene-light.moon {
   --light-period: 6.4s;
-  --light-low: .14;
-  --light-peak: .68;
-  background: radial-gradient(circle, #fff9dbd9 0, #fff4d9a3 23%, #e1dcff54 42%, transparent 71%);
+  --light-low: .27;
+  width: calc(var(--light-size) * 1.3);
+  background: radial-gradient(circle, #fffbeb 0, #fff4d9eb 22%, #e8e2ff99 40%, #d9deff39 58%, transparent 72%);
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene-light { animation: light-twinkle var(--light-period, var(--light-base-period)) var(--light-delay) ease-in-out infinite; }
 }
 @keyframes light-twinkle {
-  0%, 100% { opacity: var(--light-low, .2); }
-  44% { opacity: var(--light-peak, .95); }
+  0%, 100% { opacity: var(--light-low, .29); }
+  44% { opacity: 1; }
 }
 .world .scene-title { left: 446px; top: 393.2px; width: auto; height: 10px; transform: translateX(-50%); opacity: 0; }
-.gift-objects { position: absolute; inset: 0; transform-origin: 468.5px 441px; transform: scale(var(--gift-size, 1)); }
-.animated-gift { position: absolute; left: var(--gift-x); top: 422px; width: 37px; height: 19px; opacity: 0; }
+.gift-objects { position: absolute; inset: 0; transform-origin: 468.5px 441px; transform: translateY(var(--gift-lift, 0px)) scale(var(--gift-size, 1)); }
+.animated-gift { position: absolute; left: var(--gift-x); top: calc(441px - var(--gift-height, 19px)); width: 37px; height: var(--gift-height, 19px); opacity: 0; }
 .story-motion .animated-gift { opacity: 1; }
 .animated-gift.yellow { --inside: #793f16; --box-art: url("/assets/yellow-body.webp"); --item-width: 62%; --item-left: 26%; }
 .animated-gift.red { --inside: #7a2837; --box-art: url("/assets/red-body.webp"); --item-width: 46%; --item-left: 48%; }
@@ -371,7 +371,7 @@ main::after {
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: var(--row-gap);
 }
-.gift-caption-row article { padding: 9% 6%; container-type: inline-size; }
+.gift-caption-row article { padding: 6% 8.5%; container-type: inline-size; }
 .gift-copy { color: #26293f; }
 .gift-copy :is(h2,h3) { font-size: clamp(17px, 2.23vw, 34px); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
 .gift-copy p { margin-top: .35em; font-size: clamp(12px, 1.42vw, 22px); line-height: 1.35; }
@@ -399,13 +399,13 @@ main::after {
 .has-story main .participation { display: none; }
 .has-story .snow-content { padding-top: 26px; }
 
+.broadcast, .chat-panel {
+  background: url("/assets/broadcast-postcard.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 10px 12px #25234642);
+}
 .broadcast {
   max-width: 970px;
   padding: clamp(16px, 3.4vw, 42px);
-  border: 1px solid #fff9ee;
-  border-radius: 22px;
-  background: #faecdf url("/assets/broadcast-postcard.webp") center / 100% 100% no-repeat;
-  box-shadow: 0 12px 26px #25234642;
 }
 #broadcast-home:not(:empty) { margin-bottom: 48px; }
 .story-broadcast .broadcast {
@@ -434,28 +434,24 @@ main::after {
 .chat-envelope {
   position: relative;
   max-width: 1060px;
-  padding-bottom: clamp(36px, 5vw, 72px);
+  padding-bottom: clamp(64px, 6.5vw, 100px);
 }
 .chat-delivery {
   position: absolute;
-  inset: 28px auto auto 0;
-  width: 100%;
-  height: 100%;
+  inset: 54px auto auto -2%;
+  width: 104%;
+  height: calc(100% - 18px);
   object-fit: fill;
   transform: rotate(2deg);
-  transform-origin: center top;
   pointer-events: none;
 }
+.chat-delivery.is-flying { z-index: 4; }
 .chat-panel {
   position: relative;
   z-index: 1;
   margin: 0 auto;
   width: 100%;
   padding: clamp(24px, 5vw, 65px);
-  border: 1px solid #fff9ee;
-  border-radius: 22px;
-  background: #faecdf url("/assets/broadcast-postcard.webp") center / 100% 100% no-repeat;
-  box-shadow: 0 12px 26px #25234632;
   opacity: var(--chat-opacity, 1);
   display: grid;
   grid-template-columns: minmax(0, .7fr) minmax(0, 1.13fr);
@@ -575,7 +571,7 @@ dialog::backdrop { background: #1d18397a; }
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 8px;
-    padding: 9px 10px;
+    padding: 8px 13px 10px;
     border-radius: 10px;
     background: #fae9b9;
   }
@@ -588,8 +584,8 @@ dialog::backdrop { background: #1d18397a; }
   .participation-cards { grid-template-columns: 1fr; gap: 14px; margin-top: 17px; max-width: 390px; }
   .participation { max-width: 430px; margin-bottom: 36px; }
   .snow-content { padding-top: 34px; padding-bottom: 34px; }
-  .chat-envelope { max-width: 560px; padding-bottom: 42px; }
-  .chat-delivery { top: 39px; height: calc(100% - 18px); }
+  .chat-envelope { max-width: 560px; padding-bottom: 66px; }
+  .chat-delivery { left: 0; width: 100%; height: calc(100% - 28px); }
   .chat-panel { padding: 23px 17px 19px; grid-template-columns: 1fr; gap: 12px; }
   .chat-intro { padding: 0 2px; }
   .chat-icon { width: 44px; height: 44px; margin-bottom: 12px; }
