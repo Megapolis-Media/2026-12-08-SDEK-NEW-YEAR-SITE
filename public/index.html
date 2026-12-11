@@ -16,10 +16,11 @@
   <div class="masthead">
     <header class="masthead-top shell">
       <a href="https://www.cdek.ru/" aria-label="СДЭК" target="_blank" rel="noopener"><img src="/assets/cdek.svg" width="94" height="25" alt="СДЭК"></a>
-      <div class="contact-line">
-        <a class="contact-phone" data-phone href="tel:+78003006308"><img src="/assets/phone.svg" width="17" height="17" alt=""><span>8 800 300 63 08</span></a>
-        <a class="contact-messages" data-dialog="messages" href="https://t.me/+79691009939"><span>MAX и Telegram</span><strong data-message-phone>+7 969 100 99 39</strong></a>
-      </div>
+      <nav class="contact-line" aria-label="Контакты эфира">
+        <a class="contact-icon" data-phone href="tel:+78003006308" aria-label="Позвонить в эфир"></a>
+        <a class="contact-icon" id="contact-max" data-max href="https://web.max.ru/" target="_blank" rel="noopener" aria-label="Открыть контакт в MAX"></a>
+        <a class="contact-icon" id="contact-telegram" data-telegram href="https://t.me/+79691009939" target="_blank" rel="noopener" aria-label="Написать в Telegram"></a>
+      </nav>
     </header>
   </div>
   <div class="player-dock">
@@ -49,38 +50,63 @@
     <section class="experience" id="story" aria-labelledby="event-title">
       <div class="hero-stage">
         <div class="scene">
-          <div class="world" aria-hidden="true">
-            <img class="panorama" src="/assets/panorama-viewport.webp" alt="" width="941" height="632">
-            <img class="panorama-detail left" src="/assets/panorama-detail-left.webp" alt="" width="252" height="1028">
-            <img class="panorama-detail right" src="/assets/panorama-detail-right.webp" alt="" width="252" height="1028">
-            <img class="tree-focus" src="/assets/tree-focus-decorated.webp" alt="" width="164" height="114">
-            <img class="scene-title" src="/assets/gift-heading.webp" alt="">
-            <div class="gift-objects">
-              <div class="animated-gift yellow" style="--gift-x:410px">
-                <span class="gift-shadow"></span><span class="gift-inside"></span>
-                <img class="gift-lid" src="/assets/yellow-lid.webp" alt="">
-                <div class="prize-window"><img class="gift-prize" src="/assets/yellow-prize.webp" alt=""><img class="gift-tinsel" src="/assets/tinsel-silver.webp" alt=""></div>
-                <img class="gift-body" src="/assets/yellow-body.webp" alt="">
-              </div>
-              <div class="animated-gift red" style="--gift-x:450px">
-                <span class="gift-shadow"></span><span class="gift-inside"></span>
-                <img class="gift-lid" src="/assets/red-lid.webp" alt="">
-                <div class="prize-window"><img class="gift-prize" src="/assets/red-prize.webp" alt=""><img class="gift-tinsel" src="/assets/tinsel-gold.webp" alt=""></div>
-                <img class="gift-body" src="/assets/red-body.webp" alt="">
-              </div>
-              <div class="animated-gift green-gift" style="--gift-x:490px">
-                <span class="gift-shadow"></span><span class="gift-inside"></span>
-                <img class="gift-lid" src="/assets/green-lid.webp" alt="">
-                <div class="prize-window"><img class="gift-prize" src="/assets/green-prize.webp" alt=""><img class="gift-tinsel" src="/assets/tinsel-gold.webp" alt=""></div>
-                <img class="gift-body" src="/assets/green-body.webp" alt="">
+          <div class="panorama-view" aria-hidden="true">
+            <div class="world">
+              <img class="panorama" src="/assets/panorama-viewport.webp" alt="" width="941" height="632">
+              <img class="panorama-detail left" src="/assets/panorama-detail-left.webp" alt="" width="252" height="1028">
+              <img class="panorama-detail right" src="/assets/panorama-detail-right.webp" alt="" width="252" height="1028">
+              <img class="tree-focus" src="/assets/tree-focus-decorated.webp" alt="" width="164" height="114">
+              <img class="scene-title" src="/assets/gift-heading.webp" alt="">
+              <div class="gift-objects">
+                <div class="animated-gift yellow" style="--gift-x:410px">
+                  <span class="gift-shadow"></span><span class="gift-inside"></span>
+                  <img class="gift-lid" src="/assets/yellow-lid.webp" alt="">
+                  <div class="prize-window"><img class="gift-prize" src="/assets/yellow-prize.webp" alt=""><img class="gift-tinsel" src="/assets/tinsel-silver.webp" alt=""></div>
+                  <img class="gift-body" src="/assets/yellow-body.webp" alt="">
+                </div>
+                <div class="animated-gift red" style="--gift-x:450px">
+                  <span class="gift-shadow"></span><span class="gift-inside"></span>
+                  <img class="gift-lid" src="/assets/red-lid.webp" alt="">
+                  <div class="prize-window"><img class="gift-prize" src="/assets/red-prize.webp" alt=""><img class="gift-tinsel" src="/assets/tinsel-gold.webp" alt=""></div>
+                  <img class="gift-body" src="/assets/red-body.webp" alt="">
+                </div>
+                <div class="animated-gift green-gift" style="--gift-x:490px">
+                  <span class="gift-shadow"></span><span class="gift-inside"></span>
+                  <img class="gift-lid" src="/assets/green-lid.webp" alt="">
+                  <div class="prize-window"><img class="gift-prize" src="/assets/green-prize.webp" alt=""><img class="gift-tinsel" src="/assets/tinsel-gold.webp" alt=""></div>
+                  <img class="gift-body" src="/assets/green-body.webp" alt="">
+                </div>
               </div>
             </div>
           </div>
         </div>
         <div class="gift-caption-row" aria-label="Как участвовать" hidden>
-          <article class="gift-copy"><h2>Слушай и смотри</h2><p>Подключайся к трансляции<br>с <span data-hours-long>09:00 до 12:00</span> по МСК.</p><a href="#player">К плееру</a></article>
-          <article class="gift-copy"><h2>Звони в эфир</h2><p>Участвуй в играх<br>и общайся с ведущими.</p><a data-phone href="tel:+78003006308"><span>8 800 300 63 08</span></a></article>
-          <article class="gift-copy green-copy"><h2>Передавай приветы</h2><p>Присылай поздравления<br>в MAX или Telegram.</p><a data-dialog="messages" href="https://t.me/+79691009939" data-message-phone>+7 969 100 99 39</a></article>
+          <article class="gift-copy"><h2>Слушай и смотри</h2><p>Подключайся к трансляции<br>с <span data-hours-long>09:00 до 12:00</span> по МСК.</p><a class="gift-round gift-play" href="#broadcast" aria-label="Смотреть прямой эфир"><img src="/assets/play.svg" width="24" height="24" alt=""></a></article>
+          <article class="gift-copy">
+            <h2>Звони в эфир</h2><p>Участвуй в играх<br>и общайся с ведущими.</p>
+            <div class="gift-contact-actions">
+              <div class="phone-copy">
+                <button type="button" data-copy-phone="phone" title="Скопировать номер"><span class="visually-hidden">Скопировать номер </span><span class="phone-number">8 800 300 63 08</span></button>
+                <span class="copy-feedback" role="status"></span>
+              </div>
+              <div class="gift-contact-icons">
+                <a class="gift-round contact-icon" data-phone href="tel:+78003006308" aria-label="Позвонить в эфир"></a>
+              </div>
+            </div>
+          </article>
+          <article class="gift-copy green-copy">
+            <h2>Передавай приветы</h2><p>Присылай поздравления<br>в MAX или Telegram.</p>
+            <div class="gift-contact-actions">
+              <div class="phone-copy">
+                <button type="button" data-copy-phone="messagePhone" title="Скопировать номер"><span class="visually-hidden">Скопировать номер </span><span class="phone-number">+7 969 100 99 39</span></button>
+                <span class="copy-feedback" role="status"></span>
+              </div>
+              <div class="gift-contact-icons">
+                <a class="gift-round contact-icon" data-max href="https://web.max.ru/" target="_blank" rel="noopener" aria-label="Открыть контакт в MAX"></a>
+                <a class="gift-round contact-icon" data-telegram href="https://t.me/+79691009939" target="_blank" rel="noopener" aria-label="Написать в Telegram"></a>
+              </div>
+            </div>
+          </article>
         </div>
         <div class="hero-content shell">
           <div class="announcement">
@@ -128,9 +154,38 @@
       <section id="participate" class="participation shell" aria-labelledby="participate-title">
         <h2 class="section-title" id="participate-title">Как участвовать</h2>
         <div class="participation-cards">
-          <article class="static-gift yellow"><img src="/assets/gift-yellow.webp" alt="Наушники в жёлтой коробке"><div class="gift-copy"><h3>Слушай и смотри</h3><p>Подключайся к трансляции<br>с <span data-hours-long>09:00 до 12:00</span> по МСК.</p><a href="#player">К плееру</a></div></article>
-          <article class="static-gift red"><img src="/assets/gift-red.webp" alt="Телефон в красной коробке"><div class="gift-copy"><h3>Звони в эфир</h3><p>Участвуй в играх<br>и общайся с ведущими.</p><a data-phone href="tel:+78003006308"><span>8 800 300 63 08</span></a></div></article>
-          <article class="static-gift green-gift"><img src="/assets/gift-green.webp" alt="Письма в зелёной коробке"><div class="gift-copy green-copy"><h3>Передавай приветы</h3><p>Присылай поздравления<br>в MAX или Telegram.</p><a data-dialog="messages" href="https://t.me/+79691009939" data-message-phone>+7 969 100 99 39</a></div></article>
+          <article class="static-gift yellow"><img src="/assets/gift-yellow.webp" width="740" height="730" alt="Наушники в жёлтой коробке"><div class="gift-copy"><h3>Слушай и смотри</h3><p>Подключайся к трансляции<br>с <span data-hours-long>09:00 до 12:00</span> по МСК.</p><a class="gift-round gift-play" href="#broadcast" aria-label="Смотреть прямой эфир"><img src="/assets/play.svg" width="24" height="24" alt=""></a></div></article>
+          <article class="static-gift red">
+            <img src="/assets/gift-red.webp" width="740" height="718" alt="Телефон в красной коробке">
+            <div class="gift-copy">
+              <h3>Звони в эфир</h3><p>Участвуй в играх<br>и общайся с ведущими.</p>
+              <div class="gift-contact-actions">
+                <div class="phone-copy">
+                  <button type="button" data-copy-phone="phone" title="Скопировать номер"><span class="visually-hidden">Скопировать номер </span><span class="phone-number">8 800 300 63 08</span></button>
+                  <span class="copy-feedback" role="status"></span>
+                </div>
+                <div class="gift-contact-icons">
+                  <a class="gift-round contact-icon" data-phone href="tel:+78003006308" aria-label="Позвонить в эфир"></a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="static-gift green-gift">
+            <img src="/assets/gift-green.webp" width="730" height="740" alt="Письма в зелёной коробке">
+            <div class="gift-copy green-copy">
+              <h3>Передавай приветы</h3><p>Присылай поздравления<br>в MAX или Telegram.</p>
+              <div class="gift-contact-actions">
+                <div class="phone-copy">
+                  <button type="button" data-copy-phone="messagePhone" title="Скопировать номер"><span class="visually-hidden">Скопировать номер </span><span class="phone-number">+7 969 100 99 39</span></button>
+                  <span class="copy-feedback" role="status"></span>
+                </div>
+                <div class="gift-contact-icons">
+                  <a class="gift-round contact-icon" data-max href="https://web.max.ru/" target="_blank" rel="noopener" aria-label="Открыть контакт в MAX"></a>
+                  <a class="gift-round contact-icon" data-telegram href="https://t.me/+79691009939" target="_blank" rel="noopener" aria-label="Написать в Telegram"></a>
+                </div>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -209,7 +264,6 @@
     <div class="footer-content shell">
       <a href="https://www.cdek.ru/" aria-label="СДЭК" target="_blank" rel="noopener"><img src="/assets/cdek.svg" width="94" height="25" alt="СДЭК"></a>
       <a href="https://megapolis.media/" aria-label="Мегаполис Медиа" target="_blank" rel="noopener"><img src="/assets/megapolis.svg?v=black-purple" width="177" height="35" alt="Мегаполис Медиа"></a>
-      <span>CDEK FM</span>
     </div>
   </footer>
 

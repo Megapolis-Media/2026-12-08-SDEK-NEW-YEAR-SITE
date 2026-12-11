@@ -45,9 +45,9 @@ export function mountSceneLights(background) {
       light.style.setProperty("--light-delay", `-${((index * 13) % 29) / 10}s`);
       layer.append(light);
     });
-    background.before(layer);
     return layer;
   });
+  background.before(layers[0]);
   background.after(layers[1]);
   return amount => {
     layers[0].style.opacity = 1 - amount;
