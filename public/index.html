@@ -32,7 +32,6 @@
         <button class="control green" type="button" id="play" aria-pressed="false"><img src="/assets/play.svg" width="18" height="18" alt=""><span>Play</span></button>
         <a class="control send-control" href="#chat"><img src="/assets/send.svg" width="18" height="18" alt=""><span>Передать привет</span></a>
         <button class="control video-control" type="button" data-dialog="live"><img src="/assets/video.svg" width="18" height="18" alt=""><span>Смотреть эфир</span></button>
-        <button class="control" type="button" data-dialog="support"><img src="/assets/support.svg" width="18" height="18" alt=""><span>Поддержка</span></button>
       </div>
       <div class="sound">
         <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -205,11 +204,16 @@
     </div>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" id="site-footer">
     <div class="footer-content shell">
-      <a href="https://www.cdek.ru/" aria-label="СДЭК" target="_blank" rel="noopener"><img src="/assets/cdek.svg" width="94" height="25" alt="СДЭК"></a>
-      <a href="https://megapolis.media/" aria-label="Мегаполис Медиа" target="_blank" rel="noopener"><img src="/assets/megapolis.svg?v=black-purple" width="177" height="35" alt="Мегаполис Медиа"></a>
-      <span>CDEK FM</span>
+      <a class="footer-brand" href="https://www.cdek.ru/" target="_blank" rel="noopener"><img src="/assets/cdek.svg" width="94" height="25" alt="СДЭК"></a>
+      <div class="footer-studio">
+        <!-- Единственная кнопка поддержки на сайте. Правила изменения см. в AGENTS.md. -->
+        <button class="control footer-support" id="site-support" type="button" data-dialog="support" aria-haspopup="dialog" aria-controls="site-dialog">
+          <img src="/assets/support.svg" width="18" height="18" alt=""><span>Поддержка</span>
+        </button>
+        <a class="footer-media" href="https://megapolis.media/" target="_blank" rel="noopener"><img src="/assets/megapolis.svg?v=black-purple" width="177" height="35" alt="Мегаполис Медиа"></a>
+      </div>
     </div>
   </footer>
 
