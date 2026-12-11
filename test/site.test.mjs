@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,11 +10,17 @@ import { test } from "node:test";
 test("the archive, moderated chat, and settings work with persistent storage", async () => {
   const directory = await mkdtemp(join(tmpdir(), "cdek-site-test-"));
   const password = randomBytes(16).toString("hex");
+  const passwordFile = join(directory, "admin-password");
+  await writeFile(passwordFile, password + "\n");
   let processHandle;
 
   async function start() {
     processHandle = spawn(process.execPath, ["server.mjs"], {
-      env: { ...process.env, HOST: "127.0.0.1", PORT: "0", CDEK_DB_PATH: join(directory, "test.sqlite"), CDEK_ADMIN_PASSWORD: password },
+      env: {
+        ...process.env, HOST: "127.0.0.1", PORT: "0", CDEK_DB_PATH: join(directory, "test.sqlite"),
+        CDEK_ADMIN_PASSWORD_FILE: passwordFile, CDEK_ADMIN_PASSWORD: "unused-env-password",
+        CDEK_SECURE_COOKIE: "1", CDEK_TRUST_PROXY: "1",
+      },
       stdio: ["ignore", "pipe", "inherit"],
     });
     const handle = processHandle;
@@ -57,7 +63,9 @@ test("the archive, moderated chat, and settings work with persistent storage", a
     assert.deepEqual((await (await get("/api/chat")).json()).messages,[]);
     const admin = await send("/api/admin/login","POST",{password});
     assert.equal(admin.status,200);
-    const cookie = admin.headers.get("set-cookie").split(";")[0];
+    const sessionCookie = admin.headers.get("set-cookie");
+    assert.match(sessionCookie, /; Secure(?:;|$)/);
+    const cookie = sessionCookie.split(";")[0];
     const auth = { Cookie:cookie };
     const list = await (await fetch(address+"/api/admin/messages",{headers:auth})).json();
     assert.equal(list.messages[0].status,"pending");
@@ -77,6 +85,12 @@ test("the archive, moderated chat, and settings work with persistent storage", a
     assert.equal((await (await get("/api/chat")).json()).messages.length,1);
     assert.equal((await send(`/api/admin/messages/${id}`,"DELETE",undefined,auth)).status,200);
     assert.deepEqual((await (await get("/api/chat")).json()).messages,[]);
+
+    const credentials = { password: "incorrect" };
+    const login = ip => send("/api/admin/login", "POST", credentials, { "X-Real-IP": ip });
+    for (let attempt = 0; attempt < 10; attempt++) assert.equal((await login("192.0.2.1")).status, 401);
+    assert.equal((await login("192.0.2.1")).status, 429);
+    assert.equal((await login("192.0.2.2")).status, 401);
   } finally {
     await stop();
     await rm(directory,{ recursive:true,force:true });
