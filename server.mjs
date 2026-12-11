@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
-import { createReadStream, mkdirSync, statSync } from "node:fs";
+import { createReadStream, mkdirSync, readFileSync, statSync } from "node:fs";
+import { isIP } from "node:net";
 import { dirname, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
@@ -38,7 +39,12 @@ const clearSessions = database.prepare("DELETE FROM sessions WHERE expires <= ?"
 const config = () => ({ ...initialEvent, ...JSON.parse(readEvent.get().value) });
 const port = Number(process.env.PORT || 4173);
 const host = process.env.HOST || "127.0.0.1";
-const password = process.env.CDEK_ADMIN_PASSWORD;
+const passwordFile = process.env.CDEK_ADMIN_PASSWORD_FILE;
+const password = passwordFile ? readFileSync(passwordFile, "utf8").trimEnd() : process.env.CDEK_ADMIN_PASSWORD;
+if (passwordFile && !password) throw new Error("The admin password file is empty.");
+// Enable only when the listener is reachable exclusively through a proxy that
+// replaces X-Real-IP with the address of the connection it accepted.
+const trustProxy = process.env.CDEK_TRUST_PROXY === "1";
 const sessionAge = 8 * 60 * 60;
 const secureCookie = process.env.CDEK_SECURE_COOKIE === "1";
 const TYPES = new Map([
@@ -61,7 +67,10 @@ class HttpError extends Error {
 function limited(request, lane, max, windowMs) {
   const now = Date.now();
   for (const [key, state] of limits) if (state.until <= now) limits.delete(key);
-  const key = `${lane}:${request.socket.remoteAddress}`;
+  const forwarded = request.headers["x-real-ip"];
+  const address = trustProxy && typeof forwarded === "string" && isIP(forwarded)
+    ? forwarded : request.socket.remoteAddress;
+  const key = `${lane}:${address}`;
   const state = limits.get(key) || { until: now + windowMs, count: 0 };
   if (++state.count > max) throw new HttpError(429, "Слишком много попыток. Попробуйте чуть позже.");
   limits.set(key, state);

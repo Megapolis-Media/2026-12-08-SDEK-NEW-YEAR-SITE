@@ -1,0 +1,26 @@
+name: sdek-new-year
+services:
+  web:
+    image: ${CDEK_NEW_YEAR_IMAGE:?Set the exact release image}
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:18190:8080"
+    environment:
+      CDEK_PUBLIC_ORIGIN: "${CDEK_NEW_YEAR_ORIGIN:?Set the public HTTPS origin}"
+      CDEK_SECURE_COOKIE: "1"
+      CDEK_TRUST_PROXY: "1"
+      CDEK_ADMIN_PASSWORD_FILE: /run/secrets/cdek-admin-password
+    volumes:
+      - /srv/sdek-new-year/data:/data
+      - /srv/sdek-new-year/secrets/admin-password:/run/secrets/cdek-admin-password:ro
+    mem_limit: 256m
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

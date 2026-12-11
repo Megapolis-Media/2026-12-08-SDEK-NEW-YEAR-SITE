@@ -99,7 +99,7 @@ html:has(.player-dock) { scroll-padding-block: 12px var(--player-clearance); }
 .station { min-width: 0; }
 .station-name { display: flex; align-items: center; gap: 6px; height: 27px; font-size: 24px; font-weight: 800; }
 .station > span { display: block; font-size: 11px; color: var(--soft-ink); line-height: 1.3; }
-.player-actions { display: grid; grid-template-columns: .8fr 1.19fr 1.14fr 1fr; gap: 8px; }
+.player-actions { display: grid; grid-template-columns: minmax(0, .74fr) repeat(2, minmax(0, 1.13fr)); gap: 8px; }
 .control {
   display: inline-flex;
   align-items: center;
@@ -783,8 +783,24 @@ body::after {
 .record-action > span { display: grid; place-items: center; width: 41px; height: 41px; border-radius: 50%; background: #e4efea; }
 .record-action:hover { text-decoration: underline; }
 .footer { padding-bottom: var(--player-clearance); background: #ded3e9; border-top: 1px solid #f0e7f5; }
-.footer-content { display: flex; align-items: center; gap: 27px; min-height: 99px; padding-block: 18px; }
-.footer-content a:last-child { margin-left: auto; }
+.footer-content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  min-height: 99px;
+  padding-block: 18px 20px;
+}
+.footer-brand, .footer-media { display: flex; align-items: center; min-height: 44px; }
+.footer-brand img { width: clamp(70px, 12vw, 94px); height: auto; }
+.footer-studio { display: flex; align-items: center; justify-content: flex-end; gap: clamp(10px, 2.4vw, 28px); }
+.footer-media img { width: clamp(100px, 28vw, 177px); height: auto; }
+.footer-support { flex: 0 0 auto; padding-inline: clamp(9px, 1.25vw, 16px); font-size: clamp(12px, 1.1vw, 15px); }
+
+@media (max-width: 365px) {
+  .footer-content { align-items: start; padding-block: 14px 16px; }
+  .footer-studio { display: grid; justify-items: end; gap: 3px; }
+}
 
 dialog { padding: 0; width: min(100% - 32px, 680px); border: 1px solid var(--line); border-radius: 18px; background: #faf6ff; color: var(--ink); }
 dialog::backdrop { background: #1d18397a; }
@@ -819,8 +835,7 @@ dialog::backdrop { background: #1d18397a; }
   .player-actions img, .mute img { width: 16px; height: 16px; }
   .player-actions #play { grid-column: 1 / span 4; grid-row: 1; }
   .player-actions .video-control { grid-column: 5 / -1; grid-row: 1; }
-  .player-actions .send-control { grid-column: 1 / span 7; grid-row: 2; }
-  .player-actions [data-dialog="support"] { grid-column: 8 / -1; grid-row: 2; }
+  .player-actions .send-control { grid-column: 1 / -1; grid-row: 2; }
   .sound { grid-area: sound; display: grid; grid-template-columns: 23px 28px minmax(0,1fr) auto; gap: 0 3px; padding-left: 0; border: 0; justify-items: end; }
   .equalizer { height: 17px; gap: 2px; align-self: center; }
   .equalizer i { width: 2px; }
@@ -912,9 +927,6 @@ dialog::backdrop { background: #1d18397a; }
   .record-copy h3 { min-height: 2.2em; font-size: 24px; }
   .record-copy time, .record-action { font-size: 16px; }
   .record-action > span { width: 34px; height: 34px; }
-  .footer-content { gap: 12px; min-height: 103px; }
-  .footer-content a:first-child img { width: 74px; height: auto; }
-  .footer-content a:nth-child(2) img { width: min(34vw,136px); height: auto; }
 }
 @media (max-width: 600px) and (orientation: portrait) {
   .experience {
@@ -928,8 +940,8 @@ dialog::backdrop { background: #1d18397a; }
 @media (max-width: 900px) and (max-height: 540px) and (orientation: landscape) {
   :root { --masthead-height: 52px; --player-height: 88px; --player-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
   .player { width: min(790px, calc(100% - 24px)); gap: 5px 10px; padding: 6px 10px; }
-  .player-actions { grid-template-columns: .65fr 1.2fr 1.15fr 1fr; gap: 5px; padding-top: 4px; }
-  .player-actions :is(#play, .video-control, .send-control, [data-dialog="support"]) { grid-column: auto; grid-row: auto; }
+  .player-actions { grid-template-columns: minmax(0, .7fr) repeat(2, minmax(0, 1.15fr)); gap: 5px; padding-top: 4px; }
+  .player-actions :is(#play, .video-control, .send-control) { grid-column: auto; grid-row: auto; }
   .player-actions .control { font-size: clamp(10px, 1.55vw, 12px); }
   .broadcast {
     width: min(var(--shell), max(218px, calc((var(--story-height) - 90px) * 1.7778 + 24px)));
