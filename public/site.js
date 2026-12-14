@@ -4,6 +4,10 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const dialog = $("#site-dialog");
 const content = $("#dialog-content");
+const maxContacts = $$("[data-max]");
+const telegramContacts = $$("[data-telegram]");
+const copyPhoneButtons = $$("[data-copy-phone]");
+const maxHome = maxContacts[0].href;
 const audio = $("#radio");
 const player = $("#player");
 const play = $("#play");
@@ -12,6 +16,7 @@ const mute = $("#mute");
 const volume = $("#volume");
 const broadcastScreen = $(".broadcast-screen");
 const broadcastPlaceholder = broadcastScreen.firstElementChild;
+const giftPlayLinks = $$(".gift-play");
 let event;
 let broadcastUrl = "";
 let focused;
@@ -91,6 +96,7 @@ function renderBroadcast(url) {
   $("#broadcast-schedule").textContent = schedule();
   if (broadcastUrl === url) return;
   broadcastUrl = url;
+  for (const link of giftPlayLinks) link.href = url || "#broadcast";
   const frame = url && videoFrame("Прямой эфир СДЭК FM", url);
   if (frame) frame.loading = "lazy";
   broadcastScreen.replaceChildren(frame || (url ? external("Открыть прямой эфир", url) : broadcastPlaceholder));
@@ -109,6 +115,39 @@ function showContacts(support = false) {
   openDialog(support ? "Поддержка" : "Передать привет", links);
 }
 
+for (const link of maxContacts) {
+  link.addEventListener("click", click => {
+    if (event?.maxUrl || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
+    click.preventDefault();
+    const messagePhone = event?.messagePhone ?? "+79691009939";
+    openDialog("MAX", [
+      node("p", `Найди контакт в MAX по номеру ${displayPhone(messagePhone)}.`),
+      external("Открыть MAX", maxHome),
+    ]);
+  });
+}
+
+for (const button of copyPhoneButtons) {
+  const number = button.querySelector(".phone-number");
+  const feedback = button.nextElementSibling;
+  let clearFeedback;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(number.textContent);
+      feedback.textContent = "Номер скопирован";
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(number);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      feedback.textContent = "Номер выделен для копирования";
+    }
+    clearTimeout(clearFeedback);
+    clearFeedback = setTimeout(() => { feedback.textContent = ""; }, 2200);
+  });
+}
+
 dialog.addEventListener("close", () => {
   content.replaceChildren();
   focused?.focus({ preventScroll: true });
@@ -125,13 +164,6 @@ for (const control of $$("[data-dialog]")) {
       case "messages": showContacts(); break;
       case "live": goToStory("broadcast"); break;
     }
-  });
-}
-
-for (const link of $$('a[href="#player"]')) {
-  link.addEventListener("click", event => {
-    event.preventDefault();
-    play.focus({ preventScroll: true });
   });
 }
 
@@ -205,11 +237,13 @@ function renderSettings(settings) {
   $("#chat-intro-text").textContent = settings.chatText;
   for (const el of $$("[data-hours]")) el.textContent = `${settings.start}–${settings.end}`;
   for (const el of $$("[data-hours-long]")) el.textContent = `${settings.start} до ${settings.end}`;
-  for (const el of $$("[data-phone]")) {
-    el.href = `tel:${settings.phone}`;
-    el.querySelector("span").textContent = displayPhone(settings.phone, true);
+  for (const link of $$("[data-phone]")) link.href = `tel:${settings.phone}`;
+  for (const link of maxContacts) link.href = settings.maxUrl || maxHome;
+  for (const link of telegramContacts) link.href = settings.telegramUrl || `https://t.me/${settings.messagePhone}`;
+  for (const button of copyPhoneButtons) {
+    const field = button.dataset.copyPhone;
+    button.querySelector(".phone-number").textContent = displayPhone(settings[field], field === "phone");
   }
-  for (const el of $$("[data-message-phone]")) el.textContent = displayPhone(settings.messagePhone);
   for (const record of $$("[data-episode]")) {
     const entry = settings.episodes[Number(record.dataset.episode)];
     const title = record.querySelector("h3");
