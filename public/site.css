@@ -784,22 +784,19 @@ body::after {
 .record-action:hover { text-decoration: underline; }
 .footer { padding-bottom: var(--player-clearance); background: #ded3e9; border-top: 1px solid #f0e7f5; }
 .footer-content {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: clamp(12px, 2vw, 24px);
   min-height: 99px;
   padding-block: 18px 20px;
 }
-.footer-brand, .footer-media { display: flex; align-items: center; min-height: 44px; }
+.footer-brand { display: flex; align-items: center; min-height: 44px; }
 .footer-brand img { width: clamp(70px, 12vw, 94px); height: auto; }
-.footer-studio { display: flex; align-items: center; justify-content: flex-end; gap: clamp(10px, 2.4vw, 28px); }
-.footer-media img { width: clamp(100px, 28vw, 177px); height: auto; }
 .footer-support { flex: 0 0 auto; padding-inline: clamp(9px, 1.25vw, 16px); font-size: clamp(12px, 1.1vw, 15px); }
 
 @media (max-width: 365px) {
-  .footer-content { align-items: start; padding-block: 14px 16px; }
-  .footer-studio { display: grid; justify-items: end; gap: 3px; }
+  .footer-content { padding-block: 14px 16px; }
 }
 
 dialog { padding: 0; width: min(100% - 32px, 680px); border: 1px solid var(--line); border-radius: 18px; background: #faf6ff; color: var(--ink); }
