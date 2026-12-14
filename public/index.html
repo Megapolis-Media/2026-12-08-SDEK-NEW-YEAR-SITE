@@ -122,7 +122,7 @@
                 <img class="postcard-art" src="/assets/postcard.webp" alt="">
                 <img class="postcard-stamp" src="/assets/postcard-stamp.webp" alt="" width="141" height="141">
                 <div class="postcard-copy">
-                  <time id="event-date" datetime="2026-12-22">22 декабря</time>
+                  <time class="postcard-heading" id="event-date" datetime="2026-12-22">22 декабря</time>
                   <strong><span data-hours>09:00–12:00</span> МСК</strong>
                   <p id="event-description">Праздничный телерадиоэфир<br>для команды СДЭК</p>
                 </div>
@@ -138,7 +138,7 @@
       <div id="broadcast-home">
         <section class="broadcast shell" id="broadcast" aria-labelledby="broadcast-title">
           <div class="broadcast-heading">
-            <h2 class="section-title" id="broadcast-title" tabindex="-1">Прямой эфир</h2>
+            <h2 class="section-title postcard-heading" id="broadcast-title" tabindex="-1">Прямой эфир</h2>
             <p id="broadcast-schedule">22 декабря · 09:00–12:00 МСК</p>
           </div>
           <div class="broadcast-screen">
@@ -197,9 +197,8 @@
           <div class="chat-card-slot">
             <div class="chat-panel">
               <div class="chat-intro">
-                <span class="chat-icon"><img src="/assets/chat.svg" width="26" height="26" alt=""></span>
-                <h2 class="section-title" id="chat-title" tabindex="-1">Чат эфира</h2>
-                <p id="chat-intro-text">Передавай приветы, делись праздничным настроением и поздравляй коллег с наступающим Новым годом!</p>
+                <h2 class="section-title postcard-heading" id="chat-title" tabindex="-1">Чат эфира</h2>
+                <p id="chat-intro-text">Передавай приветы, делись праздничным настроением и&nbsp;поздравляй коллег с&nbsp;наступающим Новым годом!</p>
               </div>
               <div class="chat-board">
                 <h3>Сообщения</h3>
@@ -262,13 +261,10 @@
   <footer class="footer" id="site-footer">
     <div class="footer-content shell">
       <a class="footer-brand" href="https://www.cdek.ru/" target="_blank" rel="noopener"><img src="/assets/cdek.svg" width="94" height="25" alt="СДЭК"></a>
-      <div class="footer-studio">
-        <!-- Единственная кнопка поддержки на сайте. Правила изменения см. в AGENTS.md. -->
-        <button class="control footer-support" id="site-support" type="button" data-dialog="support" aria-haspopup="dialog" aria-controls="site-dialog">
-          <img src="/assets/support.svg" width="18" height="18" alt=""><span>Поддержка</span>
-        </button>
-        <a class="footer-media" href="https://megapolis.media/" target="_blank" rel="noopener"><img src="/assets/megapolis.svg?v=black-purple" width="177" height="35" alt="Мегаполис Медиа"></a>
-      </div>
+      <!-- Единственная кнопка поддержки на сайте. Правила изменения см. в AGENTS.md. -->
+      <button class="control footer-support" id="site-support" type="button" data-dialog="support" aria-haspopup="dialog" aria-controls="site-dialog">
+        <img src="/assets/support.svg" width="18" height="18" alt=""><span>Поддержка</span>
+      </button>
     </div>
   </footer>
 
