@@ -17,8 +17,12 @@ const volume = $("#volume");
 const broadcastScreen = $(".broadcast-screen");
 const broadcastPlaceholder = broadcastScreen.firstElementChild;
 const giftPlayLinks = $$(".gift-play");
+const facecastOrigin = "https://facecast.net";
+const shortWords = new Set("а без в во для до за и из к ко на над не ни но о об от по под при с со у через".split(" "));
 let event;
 let broadcastUrl = "";
+let activeFacecast;
+let resumeRadioAfterVideo = false;
 let focused;
 let volumeBeforeMute = 65;
 let lastMessageIds = "";
@@ -49,7 +53,9 @@ function node(tag, label, options = {}) {
 function openDialog(title, children) {
   focused = document.activeElement;
   $("#dialog-title").textContent = title;
+  const outgoingFrame = content.querySelector("[data-facecast]");
   content.replaceChildren(...children);
+  finishFacecast(outgoingFrame);
   if (!dialog.open) dialog.showModal();
 }
 
@@ -65,21 +71,61 @@ function external(label, href) {
 function videoFrame(title, url) {
   const link = new URL(url);
   const code = /^\/(?:embed\/)?([\w-]+)\/?$/.exec(link.pathname)?.[1];
+  const facecastCode = link.origin === facecastOrigin && /^\/w\/([\w-]+)\/?$/.exec(link.pathname)?.[1];
   let src;
   if (link.hostname === "kinescope.io" && code) {
     const videoId = code === "dyr4rVxPYBjjfebnQUkbiH" ? "65b4e871-89b7-4e4f-bbc8-43c84109bae3" : code;
     src = `https://kinescope.io/embed/${videoId}`;
-  } else if (link.origin === "https://facecast.net" && /^\/w\/[\w-]+\/?$/.test(link.pathname)) {
+  } else if (facecastCode) {
     link.searchParams.set("autorun", "false");
+    link.searchParams.set("enable_iframe_events", "1");
     src = link.href;
   }
   if (!src) return null;
-  return node("iframe", "", {
+  const frame = node("iframe", "", {
     src, title,
     allow: "autoplay; fullscreen; picture-in-picture; encrypted-media",
     allowfullscreen: "",
   });
+  if (facecastCode) {
+    frame.dataset.facecast = facecastCode;
+    frame.addEventListener("load", () => finishFacecast(frame));
+  }
+  return frame;
 }
+
+function pauseFacecast(frame) {
+  frame?.contentWindow?.postMessage(JSON.stringify({ frame: frame.dataset.facecast, exec: "pause" }), facecastOrigin);
+}
+
+function finishFacecast(frame) {
+  if (!frame || frame !== activeFacecast) return;
+  activeFacecast = undefined;
+  const shouldResume = resumeRadioAfterVideo;
+  resumeRadioAfterVideo = false;
+  if (shouldResume && event?.radioUrl) void startRadio();
+}
+
+window.addEventListener("message", message => {
+  if (message.origin !== facecastOrigin || typeof message.data !== "string") return;
+  const frame = $$("iframe[data-facecast]").find(frame => frame.contentWindow === message.source);
+  if (!frame) return;
+  let state;
+  try { state = JSON.parse(message.data); }
+  catch { return; }
+  if (state?.origin !== "Facecast_player" || state.source_frame !== frame.dataset.facecast) return;
+
+  if (state.event === "play" && frame !== activeFacecast) {
+    pauseFacecast(activeFacecast);
+    activeFacecast = frame;
+    resumeRadioAfterVideo ||= !audio.paused;
+    audio.pause();
+  } else if (state.event === "pause" || state.event === "stop" || (
+    state.type === "iframe_event" && state.event?.event === "facecast_video" && state.event.video_status === "complete"
+  )) {
+    finishFacecast(frame);
+  }
+});
 
 function showVideo(title, url) {
   if (!url) {
@@ -99,7 +145,9 @@ function renderBroadcast(url) {
   for (const link of giftPlayLinks) link.href = url || "#broadcast";
   const frame = url && videoFrame("Прямой эфир СДЭК FM", url);
   if (frame) frame.loading = "lazy";
+  const outgoingFrame = broadcastScreen.querySelector("[data-facecast]");
   broadcastScreen.replaceChildren(frame || (url ? external("Открыть прямой эфир", url) : broadcastPlaceholder));
+  finishFacecast(outgoingFrame);
 }
 
 function showContacts(support = false) {
@@ -149,7 +197,9 @@ for (const button of copyPhoneButtons) {
 }
 
 dialog.addEventListener("close", () => {
+  const outgoingFrame = content.querySelector("[data-facecast]");
   content.replaceChildren();
+  finishFacecast(outgoingFrame);
   focused?.focus({ preventScroll: true });
 });
 dialog.addEventListener("click", event => {
@@ -184,16 +234,26 @@ function setRadioState(text, playing = false) {
   play.setAttribute("aria-pressed", String(playing));
 }
 
-play.addEventListener("click", async () => {
+async function startRadio() {
+  if (!audio.src) audio.src = event.radioUrl;
+  setRadioState("Подключаемся…");
+  try { await audio.play(); }
+  catch (error) {
+    if (!audio.paused || error.name === "AbortError") return;
+    setRadioState(error.name === "NotAllowedError" ? "Нажми Play" : "Эфир недоступен");
+  }
+}
+
+play.addEventListener("click", () => {
   if (!event?.radioUrl) {
     openDialog("Слушать эфир", [node("p", schedule()), node("p", "Аудиопоток пока не подключён.")]);
     return;
   }
   if (!audio.paused) { audio.pause(); return; }
-  if (!audio.src) audio.src = event.radioUrl;
-  setRadioState("Подключаемся…");
-  try { await audio.play(); }
-  catch { if (audio.paused) setRadioState("Эфир недоступен"); }
+  pauseFacecast(activeFacecast);
+  activeFacecast = undefined;
+  resumeRadioAfterVideo = false;
+  void startRadio();
 });
 audio.addEventListener("playing", () => setRadioState("В эфире", true));
 audio.addEventListener("waiting", () => setRadioState("Подключаемся…", !audio.paused));
@@ -234,7 +294,9 @@ function renderSettings(settings) {
   }
   $("#event-date").textContent = displayDate(settings.date);
   $("#event-date").dateTime = settings.date;
-  $("#chat-intro-text").textContent = settings.chatText;
+  $("#chat-intro-text").textContent = settings.chatText.replace(/(\S+)[ \t]+(?=\S)/gu, (segment, word) =>
+    shortWords.has(word.replace(/^[«(]+/u, "").toLowerCase()) ? `${word}\u00a0` : segment
+  );
   for (const el of $$("[data-hours]")) el.textContent = `${settings.start}–${settings.end}`;
   for (const el of $$("[data-hours-long]")) el.textContent = `${settings.start} до ${settings.end}`;
   for (const link of $$("[data-phone]")) link.href = `tel:${settings.phone}`;

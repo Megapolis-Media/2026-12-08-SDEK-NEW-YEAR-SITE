@@ -1,4 +1,4 @@
-import { mountSceneLights } from "./scene-lights.js";
+import { mountSceneDetails, mountSceneLights, mountSnowfall } from "./scene-lights.js";
 
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const ease = (value) => value * value * (3 - 2 * value);
@@ -80,7 +80,9 @@ export function mountStory() {
   const stackGifts = [...giftStack.querySelectorAll(".static-gift")];
   const masthead = document.querySelector(".masthead");
   const player = document.querySelector("#player");
+  mountSceneDetails(tree, panorama.querySelector(".panorama"));
   const blendLights = mountSceneLights(tree);
+  const snowfall = mountSnowfall(panoramaView);
   const captions = stage.querySelector(".gift-caption-row");
   const announcement = stage.querySelector(".announcement");
   const postcard = announcement.querySelector(".postcard");
@@ -265,7 +267,9 @@ export function mountStory() {
     tree.style.opacity = closeUp;
     blendLights(closeUp);
     heading.style.opacity = phase(giftsProgress, .41, .58);
-    scene.style.setProperty("--masthead-fade", 1 - phase(giftsProgress, .045, .36));
+    const openingOpacity = 1 - phase(giftsProgress, .045, .36);
+    scene.style.setProperty("--opening-scene-opacity", openingOpacity);
+    snowfall.hidden = openingOpacity === 0;
     const panoramaBottom = 632 * scaleY - y;
     const treeBottom = (356 + 114) * scaleY - y;
     const artworkBottom = closeUp && treeBottom > height ? Math.min(panoramaBottom, treeBottom) : panoramaBottom;
@@ -373,7 +377,10 @@ export function mountStory() {
       card.style.transform = "";
     }
     const destination = enabled ? broadcastLayer : broadcastHome;
-    if (broadcast.parentElement !== destination) destination.append(broadcast);
+    if (broadcast.parentElement !== destination) {
+      if (destination.moveBefore) destination.moveBefore(broadcast, null);
+      else destination.append(broadcast);
+    }
     broadcastLayer.hidden = !enabled;
     if (!enabled) {
       postcard.style.transform = "";
