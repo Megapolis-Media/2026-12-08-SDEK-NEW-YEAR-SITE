@@ -5,19 +5,22 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { initialEvent } from "../event.mjs";
 
 test("the archive, moderated chat, and settings work with persistent storage", async () => {
   const directory = await mkdtemp(join(tmpdir(), "cdek-site-test-"));
   const password = randomBytes(16).toString("hex");
   const passwordFile = join(directory, "admin-password");
+  const databasePath = join(directory, "test.sqlite");
   await writeFile(passwordFile, password + "\n");
   let processHandle;
 
   async function start() {
     processHandle = spawn(process.execPath, ["server.mjs"], {
       env: {
-        ...process.env, HOST: "127.0.0.1", PORT: "0", CDEK_DB_PATH: join(directory, "test.sqlite"),
+        ...process.env, HOST: "127.0.0.1", PORT: "0", CDEK_DB_PATH: databasePath,
         CDEK_ADMIN_PASSWORD_FILE: passwordFile, CDEK_ADMIN_PASSWORD: "unused-env-password",
         CDEK_SECURE_COOKIE: "1", CDEK_TRUST_PROXY: "1",
       },
@@ -42,6 +45,14 @@ test("the archive, moderated chat, and settings work with persistent storage", a
   }
 
   try {
+    const legacyEvent = structuredClone(initialEvent);
+    legacyEvent.episodes[1].url = "";
+    legacyEvent.episodes[2].url = "";
+    const database = new DatabaseSync(databasePath);
+    database.exec("CREATE TABLE event (id INTEGER PRIMARY KEY CHECK(id = 1), value TEXT NOT NULL)");
+    database.prepare("INSERT INTO event VALUES (1, ?)").run(JSON.stringify(legacyEvent));
+    database.close();
+
     let address = await start();
     const get = path => fetch(address + path);
     const send = (path, method, data, headers = {}) => fetch(address + path, {
@@ -75,13 +86,18 @@ test("the archive, moderated chat, and settings work with persistent storage", a
 
     const before = await (await get("/api/event")).json();
     assert.equal(before.episodes[0].url,"https://kinescope.io/dyr4rVxPYBjjfebnQUkbiH");
+    assert.equal(before.episodes[1].url,"https://kinescope.io/oJE8Aer2vqsVnkWPGpfkjB");
+    assert.equal(before.episodes[2].url,"https://kinescope.io/awMBnYL4KwDNWN1xK5JFeh");
     assert.equal((await send("/api/admin/event","PUT",{...before, radioUrl:"javascript:alert(1)"},auth)).status,400);
+    before.episodes[2].url = "";
     const changed = await send("/api/admin/event","PUT",{...before, chatOpen:false, description:"Новый текст эфира"},auth);
     assert.equal(changed.status,200);
     assert.equal((await send("/api/chat","POST",{name:"Участник",message:"Привет!"})).status,403);
     await stop();
     address = await start();
-    assert.equal((await (await get("/api/event")).json()).description,"Новый текст эфира");
+    const saved = await (await get("/api/event")).json();
+    assert.equal(saved.description,"Новый текст эфира");
+    assert.equal(saved.episodes[2].url,"");
     assert.equal((await (await get("/api/chat")).json()).messages.length,1);
     assert.equal((await send(`/api/admin/messages/${id}`,"DELETE",undefined,auth)).status,200);
     assert.deepEqual((await (await get("/api/chat")).json()).messages,[]);

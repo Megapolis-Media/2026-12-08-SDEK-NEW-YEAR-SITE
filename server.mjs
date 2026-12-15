@@ -24,6 +24,28 @@ database.exec(`
 `);
 database.prepare("INSERT OR IGNORE INTO event VALUES (1, ?)").run(JSON.stringify(initialEvent));
 
+// Fill the previously empty archive entries once, including on existing installations.
+if (database.prepare("PRAGMA user_version").get().user_version < 1) {
+  database.exec("BEGIN IMMEDIATE");
+  try {
+    if (database.prepare("PRAGMA user_version").get().user_version < 1) {
+      const addArchiveLink = database.prepare(`
+        UPDATE event SET value = json_set(value, ?, ?)
+        WHERE id = 1 AND coalesce(json_extract(value, ?), '') = ''
+      `);
+      for (const index of [1, 2]) {
+        const path = `$.episodes[${index}].url`;
+        addArchiveLink.run(path, initialEvent.episodes[index].url, path);
+      }
+      database.exec("PRAGMA user_version = 1");
+    }
+    database.exec("COMMIT");
+  } catch (error) {
+    database.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 const readEvent = database.prepare("SELECT value FROM event WHERE id = 1");
 const saveEvent = database.prepare("UPDATE event SET value = ? WHERE id = 1");
 const insertMessage = database.prepare("INSERT INTO messages (name, message, status, created_at) VALUES (?, ?, ?, ?)");
