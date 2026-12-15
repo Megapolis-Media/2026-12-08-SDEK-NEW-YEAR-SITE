@@ -107,7 +107,7 @@ export function mountStory() {
     return giftParts(art, index);
   });
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const short = matchMedia("(max-height: 540px)");
+  const short = matchMedia("(max-height: 360px), (orientation: portrait) and (max-height: 540px)");
   const narrow = matchMedia("(max-width: 900px)");
   const portraitPhone = matchMedia("(max-width: 600px) and (orientation: portrait)");
   let scheduled = 0;

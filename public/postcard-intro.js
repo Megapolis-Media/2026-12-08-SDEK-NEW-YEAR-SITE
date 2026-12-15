@@ -123,7 +123,7 @@
   }
 
   async function arrive() {
-    const artwork = document.querySelectorAll(".panorama, .panorama-detail, .announcement img");
+    const artwork = document.querySelectorAll(".panorama, .envelope-paper, .postcard-art");
     await Promise.all([...artwork].map(image => image.decode()));
     if (signal.aborted || window.scrollY) return finish();
 
@@ -141,5 +141,5 @@
   }
   reducedMotion.addEventListener("change", finish, { signal });
   document.addEventListener("visibilitychange", () => { if (document.hidden) finish(); }, { signal });
-  window.addEventListener("load", () => { arrive().catch(finish); }, { once: true, signal });
+  document.addEventListener("DOMContentLoaded", () => { arrive().catch(finish); }, { once: true, signal });
 })();

@@ -16,8 +16,8 @@ export const initialEvent = {
   moderation: true,
   episodes: [
     { title: "«На высоких скоростях»", date: "2026-11-24", url: "https://kinescope.io/dyr4rVxPYBjjfebnQUkbiH", cover: "speed" },
-    { title: "«День Рождения компании»", date: "2026-02-25", url: "", cover: "birthday" },
-    { title: "«Новогодний бум»", date: "2025-12-25", url: "", cover: "newyear" },
+    { title: "«День Рождения компании»", date: "2026-02-25", url: "https://kinescope.io/oJE8Aer2vqsVnkWPGpfkjB", cover: "birthday" },
+    { title: "«Новогодний бум»", date: "2025-12-25", url: "https://kinescope.io/awMBnYL4KwDNWN1xK5JFeh", cover: "newyear" },
   ],
 };
 
