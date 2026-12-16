@@ -192,6 +192,37 @@ async function api(request, response, pathname) {
   throw new HttpError(404, "Раздел не найден.");
 }
 
+const supportWidgetUrl = "https://help.megapolis.media/websites/widget/v1.js";
+let widgetScript;
+let widgetRefresh;
+
+async function serveSupportWidget(request, response) {
+  if (request.method !== "GET" && request.method !== "HEAD") throw new HttpError(405, "Метод не поддерживается.");
+  if (!widgetScript || widgetScript.expires <= Date.now()) {
+    widgetRefresh ??= fetch(supportWidgetUrl, { redirect: "error", signal: AbortSignal.timeout(6000) })
+      .then(async upstream => {
+        if (!upstream.ok || !upstream.headers.get("content-type")?.includes("javascript")) {
+          throw new Error("Unexpected support widget response");
+        }
+        const body = Buffer.from(await upstream.arrayBuffer());
+        if (!body.length || body.length > 1024 * 1024) throw new Error("Unexpected support widget size");
+        widgetScript = { body, expires: Date.now() + 300_000 };
+      })
+      .catch(() => {
+        if (!widgetScript) throw new HttpError(503, "Чат поддержки временно недоступен.");
+        widgetScript.expires = Date.now() + 30_000;
+      })
+      .finally(() => { widgetRefresh = undefined; });
+    await widgetRefresh;
+  }
+  response.writeHead(200, {
+    "Content-Type": "application/javascript; charset=utf-8",
+    "Content-Length": widgetScript.body.length,
+    "Cache-Control": "public, max-age=60",
+  });
+  response.end(request.method === "HEAD" ? undefined : widgetScript.body);
+}
+
 function serve(request, response, pathname) {
   if (request.method !== "GET" && request.method !== "HEAD") throw new HttpError(405, "Метод не поддерживается.");
   const route = pathname === "/" ? "/index.html" : ["/admin","/admin/"].includes(pathname) ? "/admin.html" : pathname;
@@ -215,10 +246,11 @@ function serve(request, response, pathname) {
 const server = createServer(async (request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");
   response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' https://help.megapolis.media; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' https:; frame-src https://facecast.net https://kinescope.io https://*.kinescope.io; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  response.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' https:; frame-src https://facecast.net https://kinescope.io https://*.kinescope.io; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   try {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-    if (pathname.startsWith("/api/")) await api(request, response, pathname);
+    if (pathname === "/support-widget/v1.js") await serveSupportWidget(request, response);
+    else if (pathname.startsWith("/api/")) await api(request, response, pathname);
     else serve(request, response, pathname);
   } catch (error) {
     if (response.headersSent || response.destroyed) return response.destroy();
