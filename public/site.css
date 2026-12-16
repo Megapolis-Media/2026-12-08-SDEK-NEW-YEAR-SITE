@@ -975,9 +975,10 @@ body::after {
 }
 .record-action > span { display: grid; place-items: center; width: 41px; height: 41px; border-radius: 50%; background: #e4efea; }
 .record-action:hover { text-decoration: underline; }
-.footer { padding-bottom: var(--player-clearance); background: #ded3e9; border-top: 1px solid #f0e7f5; }
+.footer { position: relative; z-index: 6; padding-bottom: var(--player-clearance); background: #ded3e9; border-top: 1px solid #f0e7f5; }
 .footer-content {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: clamp(12px, 2vw, 24px);
@@ -986,7 +987,17 @@ body::after {
 }
 .footer-brand { display: flex; align-items: center; min-height: 44px; }
 .footer-brand img { width: clamp(70px, 12vw, 94px); height: auto; }
-.footer-support { flex: 0 0 auto; padding-inline: clamp(9px, 1.25vw, 16px); font-size: clamp(12px, 1.1vw, 15px); }
+.footer-studio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px clamp(12px, 2vw, 24px);
+  margin-inline-start: auto;
+}
+.footer-studio > megapolis-support { display: block; flex: none; }
+.footer-media { display: grid; place-items: center; min-height: 44px; }
+.footer-media img { width: clamp(110px, 13vw, 177px); height: auto; }
 
 @media (max-width: 365px) {
   .footer-content { padding-block: 14px 16px; }

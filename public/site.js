@@ -150,29 +150,14 @@ function renderBroadcast(url) {
   finishFacecast(outgoingFrame);
 }
 
-function showContacts(support = false) {
-  const phone = event?.phone ?? "+78003006308";
+function showContacts() {
   const messagePhone = event?.messagePhone ?? "+79691009939";
   const telegram = event ? event.telegramUrl : "https://t.me/+79691009939";
   const links = [];
-  if (support && event?.supportUrl) links.push(external("Написать в поддержку", event.supportUrl));
-  if (support) links.push(node("a", displayPhone(phone, true), { href: `tel:${phone}` }));
   if (telegram) links.push(external("Написать в Telegram", telegram));
   if (event?.maxUrl) links.push(external("Написать в MAX", event.maxUrl));
   if (links.length < 2 || !event?.maxUrl) links.push(node("p", `Номер в мессенджерах ${displayPhone(messagePhone)}`));
-  openDialog(support ? "Поддержка" : "Передать привет", links);
-}
-
-for (const link of maxContacts) {
-  link.addEventListener("click", click => {
-    if (event?.maxUrl || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
-    click.preventDefault();
-    const messagePhone = event?.messagePhone ?? "+79691009939";
-    openDialog("MAX", [
-      node("p", `Найди контакт в MAX по номеру ${displayPhone(messagePhone)}.`),
-      external("Открыть MAX", maxHome),
-    ]);
-  });
+  openDialog("Передать привет", links);
 }
 
 for (const button of copyPhoneButtons) {
@@ -210,7 +195,6 @@ for (const control of $$("[data-dialog]")) {
   control.addEventListener("click", click => {
     click.preventDefault();
     switch (control.dataset.dialog) {
-      case "support": showContacts(true); break;
       case "messages": showContacts(); break;
       case "live": goToStory("broadcast"); break;
     }

@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="/site.css">
   <script src="/postcard-intro.js"></script>
   <script type="module" src="/site.js"></script>
+  <script type="module" src="/support-footer.js"></script>
+  <script type="module" async src="https://help.megapolis.media/websites/widget/v1.js"></script>
 </head>
 <body>
   <a class="skip" href="#chat">К содержанию</a>
@@ -261,10 +263,12 @@
   <footer class="footer" id="site-footer">
     <div class="footer-content shell">
       <a class="footer-brand" href="https://www.cdek.ru/" target="_blank" rel="noopener"><img src="/assets/cdek.svg" width="94" height="25" alt="СДЭК"></a>
-      <!-- Единственная кнопка поддержки на сайте. Правила изменения см. в AGENTS.md. -->
-      <button class="control footer-support" id="site-support" type="button" data-dialog="support" aria-haspopup="dialog" aria-controls="site-dialog">
-        <img src="/assets/support.svg" width="18" height="18" alt=""><span>Поддержка</span>
-      </button>
+      <div class="footer-studio">
+        <megapolis-support id="site-support" hidden></megapolis-support>
+        <a class="footer-media" href="https://megapolis.media/" target="_blank" rel="noopener">
+          <img src="/assets/megapolis.svg" width="177" height="35" alt="Мегаполис Медиа" loading="lazy">
+        </a>
+      </div>
     </div>
   </footer>
 
