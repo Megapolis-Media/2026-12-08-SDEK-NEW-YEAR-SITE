@@ -1,10 +1,15 @@
 const widget = document.querySelector("#site-support");
+const fallback = document.querySelector("#support-activation");
+const status = document.querySelector("#support-status");
+let loading;
+let attempts = 0;
+let styled = false;
+let openWhenReady = false;
 const accent = getComputedStyle(document.documentElement).getPropertyValue("--green-ink").trim();
 
 widget.setAttribute("header-color", accent);
-customElements.whenDefined("megapolis-support").then(() => {
-  const layout = new CSSStyleSheet();
-  layout.replaceSync(`
+const layout = new CSSStyleSheet();
+layout.replaceSync(`
     :host { --green: var(--green-ink); }
     .launcher, .primary, .chat-head { color: #fff; }
     .text-action { color: var(--green); }
@@ -40,7 +45,58 @@ customElements.whenDefined("megapolis-support").then(() => {
     @media (max-height: 420px) {
       .widget:has(.chat-panel--thread) .launcher { display: inline-flex; }
     }
-  `);
-  widget.shadowRoot.adoptedStyleSheets = [...widget.shadowRoot.adoptedStyleSheets, layout];
-  widget.hidden = false;
+`);
+
+function launcherReady(surface) {
+  const existing = surface.querySelector(".launcher");
+  if (existing) return Promise.resolve(existing);
+  return new Promise((resolve, reject) => {
+    const observer = new MutationObserver(() => {
+      const launcher = surface.querySelector(".launcher");
+      if (!launcher) return;
+      clearTimeout(timeout);
+      observer.disconnect();
+      resolve(launcher);
+    });
+    const timeout = setTimeout(() => {
+      observer.disconnect();
+      reject(new Error("Support launcher did not render"));
+    }, 5000);
+    observer.observe(surface, { childList: true, subtree: true });
+  });
+}
+
+function connectWidget() {
+  if (loading) return;
+  const retry = attempts++;
+  const script = retry ? "/support-widget/v1.js?retry=" + retry : "/support-widget/v1.js";
+  loading = import(script).then(async () => {
+    const surface = widget.shadowRoot;
+    if (!surface) throw new Error("Support widget did not register");
+    if (!styled) {
+      surface.adoptedStyleSheets = [...surface.adoptedStyleSheets, layout];
+      styled = true;
+    }
+    const launcher = await launcherReady(surface);
+    const hadFocus = document.activeElement === fallback;
+    widget.hidden = false;
+    fallback.hidden = true;
+    status.hidden = true;
+    if (hadFocus || openWhenReady) launcher.focus();
+    if (openWhenReady) launcher.click();
+  }).catch(() => {
+    loading = undefined;
+    openWhenReady = false;
+    status.textContent = "Чат не загрузился. Нажмите «Поддержка», чтобы повторить.";
+    status.hidden = false;
+  });
+}
+
+fallback.addEventListener("click", () => {
+  openWhenReady = true;
+  status.textContent = "Загружаем чат…";
+  status.hidden = false;
+  connectWidget();
 });
+
+connectWidget();
