@@ -726,6 +726,35 @@ body::after {
 .broadcast-placeholder span { color: #48445e; font-size: 13px; }
 .broadcast-screen iframe { display: block; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--lavender); }
 
+.broadcast-anchor { opacity: 0; pointer-events: none; }
+.broadcast-viewer { position: fixed; z-index: 1; visibility: hidden; }
+.broadcast-viewer .broadcast-screen { width: 100%; }
+.broadcast-viewer.is-pinned {
+  border-radius: 13px;
+  background: var(--paper);
+  box-shadow: 0 6px 28px #25234642;
+}
+.broadcast-viewer.is-pinned .broadcast-screen { border-radius: 13px 13px 0 0; }
+.broadcast-viewer-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+.broadcast-viewer-controls button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: var(--green-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+.broadcast-viewer.is-compact { display: flex; align-items: start; }
+.broadcast-viewer.is-compact .broadcast-screen { width: calc(100% - 96px); border-radius: 13px 0 0 13px; }
+.broadcast-viewer.is-compact .broadcast-viewer-controls { width: 96px; grid-template-columns: 1fr; padding: 2px; }
+.broadcast-viewer-controls button:last-child { background: transparent; }
+.broadcast-viewer-controls button:hover { background: var(--line); }
+html.has-broadcast-dock { scroll-padding-top: var(--broadcast-clearance); }
+
 .chat-envelope {
   position: relative;
   max-width: 1060px;

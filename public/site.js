@@ -1,4 +1,5 @@
 import { mountStory } from "./story.js";
+import { mountBroadcastViewer } from "./broadcast-viewer.js";
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -115,6 +116,8 @@ window.addEventListener("message", message => {
   catch { return; }
   if (state?.origin !== "Facecast_player" || state.source_frame !== frame.dataset.facecast) return;
 
+  if (state.event === "play" && frame.parentElement === broadcastScreen) broadcastViewer.watch();
+
   if (state.event === "play" && frame !== activeFacecast) {
     pauseFacecast(activeFacecast);
     activeFacecast = frame;
@@ -142,6 +145,7 @@ function renderBroadcast(url) {
   $("#broadcast-schedule").textContent = schedule();
   if (broadcastUrl === url) return;
   broadcastUrl = url;
+  broadcastViewer.reset();
   for (const link of giftPlayLinks) link.href = url || "#broadcast";
   const frame = url && videoFrame("Прямой эфир СДЭК FM", url);
   if (frame) frame.loading = "lazy";
@@ -365,6 +369,10 @@ $("#chat-form").addEventListener("submit", async submit => {
 });
 
 const goToStory = mountStory();
+const broadcastViewer = mountBroadcastViewer(broadcastScreen, {
+  returnToBroadcast: () => goToStory("broadcast"),
+  collapse: () => pauseFacecast(broadcastScreen.querySelector("[data-facecast]")),
+});
 const readSettings = () => request("/api/event").then(renderSettings).catch(() => {});
 readSettings();
 readMessages();
